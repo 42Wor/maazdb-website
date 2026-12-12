@@ -1,0 +1,18 @@
+html[data-theme="light"] {
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --surface-raised: #F1F5F9;
+  --border: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --dragon-red: #C83E2B;
+  --amber: #9A6700;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  color-scheme: light;
+}
+
+html[data-theme="light"] body {
+  background: var(--bg);
+  color: var(--text-primary);
+}

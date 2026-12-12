@@ -135,8 +135,8 @@ import { PLATFORMS, INSTALL_SCRIPTS } from '../data/releases';
         <Eyebrow>Install</Eyebrow>
         <h2 class="h2">One line, then you&rsquo;re running.</h2>
         <p class="body">
-          The installer resolves the correct archive for your platform, verifies the checksum, and
-          places <code>maazdb</code> on your path. Full release matrix and manual options live on the
+          The installer resolves the correct archive for your platform, extracts <code>maazdb-server</code> and
+          <code>maazdb-cli</code>, and adds them to your path. Full release matrix and checksum steps live on the
           install page.
         </p>
       </div>
@@ -149,9 +149,7 @@ import { PLATFORMS, INSTALL_SCRIPTS } from '../data/releases';
       />
       <div class="install-links">
         <Button href="/install/" variant="primary">Full install guide</Button>
-        <a class="install-secondary" href="https://github.com/42Wor/maazdb/releases/tag/v13.6.0" rel="noopener">
-          Release notes
-        </a>
+        <Button href="/ecosystem/" variant="ghost">Explore ecosystem</Button>
       </div>
     </div>
   </Section>
@@ -159,7 +157,7 @@ import { PLATFORMS, INSTALL_SCRIPTS } from '../data/releases';
 
 <style>
   .hero {
-    padding-block: clamp(3rem, 8vw, 6rem);
+    padding-block: clamp(2.25rem, 5vw, 4.25rem);
   }
 
   .hero-inner {
@@ -178,21 +176,21 @@ import { PLATFORMS, INSTALL_SCRIPTS } from '../data/releases';
   }
 
   .display {
-    margin: var(--s-4) 0 var(--s-5);
+    margin: var(--s-3) 0 var(--s-4);
     font-size: var(--fs-4xl);
     line-height: var(--lh-tight);
     letter-spacing: var(--tracking-tight);
     font-weight: 600;
     color: var(--text-primary);
-    max-width: 18ch;
+    max-width: 16ch;
   }
 
   .lede {
     font-size: var(--fs-md);
     line-height: var(--lh-relaxed);
     color: var(--text-secondary);
-    max-width: 60ch;
-    margin: 0 0 var(--s-8);
+    max-width: 58ch;
+    margin: 0 0 var(--s-6);
   }
 
   .lede code {
@@ -208,7 +206,7 @@ import { PLATFORMS, INSTALL_SCRIPTS } from '../data/releases';
     display: flex;
     flex-wrap: wrap;
     gap: var(--s-3);
-    margin-bottom: var(--s-6);
+    margin-bottom: var(--s-5);
   }
 
   .hero-meta {
@@ -246,7 +244,7 @@ import { PLATFORMS, INSTALL_SCRIPTS } from '../data/releases';
   }
 
   .section-head {
-    margin-bottom: var(--s-8);
+    margin-bottom: var(--s-6);
   }
 
   .section-sub {
@@ -264,43 +262,29 @@ import { PLATFORMS, INSTALL_SCRIPTS } from '../data/releases';
   }
 
   .inspector-block {
-    margin-top: var(--s-12);
+    margin-top: var(--s-10);
   }
   .inspector-title {
-    margin-bottom: var(--s-5);
+    margin-bottom: var(--s-4);
   }
   .install-block {
     display: flex;
     flex-direction: column;
     gap: var(--s-6);
-    max-width: 720px;
+    max-width: 760px;
   }
 
   .install-links {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--s-4);
-  }
-
-  .install-secondary {
-    font-family: var(--font-mono);
-    font-size: var(--fs-sm);
-    color: var(--text-secondary);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    text-decoration-color: var(--border-strong);
-    transition: color var(--dur-fast) var(--ease);
-  }
-
-  .install-secondary:hover {
-    color: var(--text-primary);
+    gap: var(--s-3);
   }
 
   @media (min-width: 1024px) {
     .hero-inner {
-      grid-template-columns: 1fr 1.1fr;
-      gap: var(--s-16);
+      grid-template-columns: 1fr 1.15fr;
+      gap: clamp(2rem, 4vw, 4rem);
     }
   }
 </style>

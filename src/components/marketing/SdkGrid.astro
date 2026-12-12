@@ -12,7 +12,7 @@ import { SDKS } from '../../data/sdks';
         <Badge tone="muted">{sdk.version}</Badge>
       </header>
 
-      <div class="code-block">
+      <div class="code-block sdk-code">
         <pre><code>{sdk.install}</code></pre>
         <CopyButton text={sdk.install} />
       </div>
@@ -46,7 +46,7 @@ import { SDKS } from '../../data/sdks';
     padding: var(--s-5);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
-    background: var(--surface);
+    background: var(--bg);
     min-width: 0;
     transition: border-color var(--dur-base) var(--ease);
   }
@@ -71,6 +71,17 @@ import { SDKS } from '../../data/sdks';
     margin: 0;
   }
 
+  .sdk-code {
+    background: var(--surface-raised);
+  }
+
+  .sdk-code pre {
+    font-size: var(--fs-xs);
+    padding: var(--s-2) var(--s-3);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
   .sdk-meta {
     display: grid;
     grid-template-columns: auto 1fr;
@@ -89,7 +100,7 @@ import { SDKS } from '../../data/sdks';
   .sdk-meta dd {
     margin: 0;
     color: var(--text-secondary);
-    word-break: break-all;
+    word-break: break-word;
   }
 
   .sdk-meta code {
@@ -137,7 +148,7 @@ import { SDKS } from '../../data/sdks';
     }
   }
 
-  @media (min-width: 1024px) {
+  @media (min-width: 1280px) {
     .sdk-grid {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }

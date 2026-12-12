@@ -1,0 +1,80 @@
+---
+---
+
+<button
+  type="button"
+  class="theme-toggle mono"
+  data-theme-toggle
+  aria-label="Switch to light mode"
+>
+  <span data-theme-label>Light</span>
+</button>
+
+<script>
+  const KEY = 'maazdb.docs.theme';
+
+  const readTheme = (): 'dark' | 'light' => {
+    const attr = document.documentElement.getAttribute('data-theme');
+    return attr === 'light' ? 'light' : 'dark';
+  };
+
+  const updateButton = (btn: HTMLButtonElement, theme: 'dark' | 'light'): void => {
+    const label = btn.querySelector<HTMLElement>('[data-theme-label]');
+    if (!label) return;
+    if (theme === 'dark') {
+      label.textContent = 'Light';
+      btn.setAttribute('aria-label', 'Switch to light mode');
+    } else {
+      label.textContent = 'Dark';
+      btn.setAttribute('aria-label', 'Switch to dark mode');
+    }
+  };
+
+  const attach = (btn: HTMLButtonElement): void => {
+    if (btn.dataset.themeBound === 'true') return;
+    btn.dataset.themeBound = 'true';
+
+    updateButton(btn, readTheme());
+
+    btn.addEventListener('click', () => {
+      const current = readTheme();
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem(KEY, next);
+      } catch (err) {
+        // persistence unavailable; the current session keeps the theme
+      }
+      updateButton(btn, next);
+    });
+  };
+
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
+  buttons.forEach(attach);
+</script>
+
+<style>
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--s-1) var(--s-3);
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+    flex-shrink: 0;
+  }
+
+  .theme-toggle:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+  }
+</style>

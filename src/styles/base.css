@@ -14,6 +14,7 @@ html {
   scroll-behavior: smooth;
   background: var(--bg);
   color-scheme: dark;
+  overflow-x: clip;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -37,6 +38,7 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
 }
 
 img, picture, video, canvas {

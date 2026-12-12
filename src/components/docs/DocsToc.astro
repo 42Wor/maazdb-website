@@ -1,0 +1,73 @@
+---
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+interface Props {
+  headings: Heading[];
+}
+const { headings } = Astro.props;
+const filtered = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+{filtered.length === 0 ? (
+  <p class="docs-toc-empty mono">No sections</p>
+) : (
+  <ul class="docs-toc-list">
+    {filtered.map((h) => (
+      <li class:list={['docs-toc-item', `docs-toc-depth-${h.depth}`]}>
+        <a href={`#${h.slug}`} class="docs-toc-link">{h.text}</a>
+      </li>
+    ))}
+  </ul>
+)}
+
+<style>
+  .docs-toc-list {
+    list-style: none;
+    margin: 0;
+    padding: var(--s-3) var(--s-4);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .docs-toc-depth-3 {
+    padding-left: var(--s-3);
+  }
+
+  .docs-toc-link {
+    display: block;
+    padding: var(--s-1) 0;
+    font-size: var(--fs-xs);
+    color: var(--text-secondary);
+    line-height: var(--lh-snug);
+    border-left: 2px solid transparent;
+    padding-left: var(--s-3);
+    transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+    word-break: break-word;
+  }
+
+  .docs-toc-link:hover {
+    color: var(--text-primary);
+    border-left-color: var(--border-strong);
+  }
+
+  .docs-toc-empty {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+    padding: var(--s-3) var(--s-4);
+    margin: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .docs-toc-list {
+      padding: 0;
+    }
+    .docs-toc-empty {
+      padding: 0;
+    }
+  }
+</style>

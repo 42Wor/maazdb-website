@@ -7,21 +7,21 @@ import TerminalDemo from '../components/interactive/TerminalDemo.astro';
 import { SDKS } from '../data/sdks';
 
 const repos = [
-  { name: 'maazdb', url: 'https://github.com/42Wor/maazdb', role: 'Core server · Protocol v2.1 · Unified releases' },
+  { name: 'maazdb-cli', url: 'https://github.com/42Wor/maazdb-cli', role: 'Standalone CLI · Embedded Protocol v2.1 · TUI monitor' },
   ...SDKS.map((s) => ({ name: s.packageName, url: s.repo, role: `${s.language} SDK · ${s.version}` })),
 ];
 ---
 
 <MarketingLayout
   title="Ecosystem"
-  description="The MaazDB ecosystem: core server, four official SDKs, and the CLI."
+  description="The MaazDB ecosystem: four official public SDKs and the standalone CLI."
 >
   <Section>
     <Eyebrow>Ecosystem</Eyebrow>
-    <h1 class="h2">Four SDKs. One server. One CLI.</h1>
+    <h1 class="h2">Four SDKs. One CLI. One wire protocol.</h1>
     <p class="body lede-block">
-      MaazDB ships one core server and four first-party SDKs, all speaking the same v2.1 wire protocol
-      over TLS 1.3. No REST wrappers, no HTTP gateway — SDKs talk to the server directly.
+      MaazDB ships prebuilt database server binaries alongside four first-party SDKs and a standalone CLI,
+      all speaking Protocol v2.1 over TLS 1.3. No REST wrappers, no HTTP gateway — clients talk to the server directly.
     </p>
   </Section>
 
@@ -38,8 +38,11 @@ const repos = [
 
   <Section>
     <div class="section-head">
-      <Eyebrow>Repositories</Eyebrow>
-      <h2 class="h2">Source</h2>
+      <Eyebrow>Public repositories</Eyebrow>
+      <h2 class="h2">CLI &amp; SDK source</h2>
+      <p class="body section-sub">
+        <code>maazdb-cli</code> and all four client drivers are open source. Core database server binaries are distributed via the <a class="inline-link" href="/install/">Install page</a>.
+      </p>
     </div>
     <ul class="repo-list">
       {repos.map((r) => (
@@ -63,21 +66,22 @@ const repos = [
       <div class="stack">
         <h3 class="h3">Non-interactive</h3>
         <ul class="tech-list">
-          <li><code>-c</code>, <code>--config</code> — path to client config.</li>
-          <li><code>-m</code>, <code>--monitor</code> — monitor mode.</li>
-          <li><code>-s</code>, <code>--source</code> — source SQL file.</li>
+          <li><code>-h</code>, <code>--help</code> — print CLI help and examples.</li>
+          <li><code>-c</code>, <code>--config</code> — interactive connection setup wizard.</li>
+          <li><code>-m</code>, <code>--monitor</code> — live TUI server monitor.</li>
+          <li><code>-s</code>, <code>--source</code> — execute a SQL script file and exit.</li>
           <li><code>-f</code>, <code>--format</code> — <code>table</code>, <code>json</code>, <code>csv</code>, or <code>tsv</code>.</li>
-          <li>Positional argument — a SQL file to execute.</li>
+          <li>Positional argument — a SQL file to execute directly.</li>
         </ul>
       </div>
       <div class="stack">
         <h3 class="h3">Interactive REPL</h3>
         <ul class="tech-list">
-          <li><code>\l</code> — list databases.</li>
-          <li><code>\d</code> — describe the current schema or table.</li>
-          <li><code>\c</code> — connect or change database.</li>
-          <li><code>\format</code> — change output format in-session.</li>
-          <li><code>S &rsquo;file.sql&rsquo;</code> — source a SQL file from the REPL.</li>
+          <li><code>\l</code> — list tables in active database.</li>
+          <li><code>\d &lt;table&gt;</code> — describe table schema.</li>
+          <li><code>\c &lt;db&gt;</code> — switch active database.</li>
+          <li><code>\format &lt;type&gt;</code> — change output format in-session.</li>
+          <li><code>S &rsquo;file.sql&rsquo;;</code> — source a SQL file from the REPL.</li>
         </ul>
       </div>
     </div>
@@ -101,7 +105,7 @@ const repos = [
 
   .section-sub {
     margin-top: var(--s-3);
-    max-width: 60ch;
+    max-width: 65ch;
   }
 
   .section-sub code {
@@ -111,6 +115,12 @@ const repos = [
     border: 1px solid var(--border);
     font-size: 0.85em;
     color: var(--text-primary);
+  }
+
+  .inline-link {
+    color: var(--amber);
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
 
   .terminal-block {
@@ -161,9 +171,7 @@ const repos = [
     font-size: var(--fs-md);
   }
 
-  .repo-link:hover .repo-name {
-    color: var(--dragon-red);
-  }
+  .repo-link:hover .repo-name,
   .repo-link:hover .repo-arrow {
     color: var(--dragon-red);
   }

@@ -178,7 +178,7 @@ function hex(code: number): string {
 
   .pfi-frame {
     display: grid;
-    grid-template-columns: 1fr 1fr 2fr 4fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     border-bottom: 1px solid var(--border);
   }
 
@@ -323,6 +323,7 @@ function hex(code: number): string {
     color: var(--text-secondary);
     vertical-align: top;
     line-height: var(--lh-snug);
+    overflow-wrap: anywhere;
   }
 
   .pfi-table tr:last-child td {
@@ -361,9 +362,15 @@ function hex(code: number): string {
     color: var(--text-muted);
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 640px) {
+    .pfi-frame {
+      grid-template-columns: 1fr 1fr 2fr 4fr;
+    }
+  }
+
+  @media (min-width: 1024px) {
     .pfi-tables {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1.35fr 1fr;
     }
     .pfi-table-block {
       border-top: 0;

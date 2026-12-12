@@ -3,6 +3,7 @@ import '@fontsource-variable/geist';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
 import '@fontsource/ibm-plex-mono/600.css';
+import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/blocks.css';
 import { SITE } from '../data/site';
@@ -46,7 +47,7 @@ const canonical = new URL(Astro.url.pathname, SITE.url).toString();
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={new URL(SITE.ogImage, SITE.url).toString()} />
-    <meta name="theme-color" content="#101110" />
+    <meta name="theme-color" content="#0B0E14" />
     <slot name="head" />
   </head>
   <body>
