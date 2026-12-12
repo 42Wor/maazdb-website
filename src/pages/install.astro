@@ -1,0 +1,137 @@
+---
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import Section from '../components/primitives/Section.astro';
+import Eyebrow from '../components/primitives/Eyebrow.astro';
+import InstallerTabs from '../components/interactive/InstallerTabs.astro';
+import ReleaseMatrix from '../components/marketing/ReleaseMatrix.astro';
+import { SITE } from '../data/site';
+import { INSTALL_SCRIPTS } from '../data/releases';
+---
+
+<MarketingLayout
+  title="Install"
+  description="Install MaazDB v13.6.0 on Linux, macOS, or Windows. One-line installers, manual archives, and checksums."
+>
+  <Section>
+    <Eyebrow>Install</Eyebrow>
+    <h1 class="h2">Install MaazDB {SITE.version}</h1>
+    <p class="body lede-block">
+      Linux, macOS, and Windows builds. One-line installers resolve the right archive, verify the
+      checksum, and place <code>maazdb</code> on your path. Manual archives and checksums are available
+      below if you prefer to install by hand.
+    </p>
+  </Section>
+
+  <Section tone="raised">
+    <div class="section-head">
+      <Eyebrow>Quick install</Eyebrow>
+      <h2 class="h2">One-line installers</h2>
+      <p class="body section-sub">
+        Use <code>sh</code> on Linux and macOS. Use PowerShell on Windows.
+      </p>
+    </div>
+    <InstallerTabs
+      label="One-line installers"
+      tabs={[
+        { id: 'sh', label: 'Unix (sh)', command: INSTALL_SCRIPTS.sh.command },
+        { id: 'ps1', label: 'Windows (PowerShell)', command: INSTALL_SCRIPTS.ps1.command },
+      ]}
+    />
+  </Section>
+
+  <Section>
+    <div class="section-head">
+      <Eyebrow>Reference</Eyebrow>
+      <h2 class="h2">Release matrix</h2>
+      <p class="body section-sub">
+        Direct download of every artifact published with {SITE.version}.
+      </p>
+    </div>
+    <ReleaseMatrix />
+  </Section>
+
+  <Section tone="raised">
+    <div class="section-head">
+      <Eyebrow>Procedure</Eyebrow>
+      <h2 class="h2">Verify the checksum</h2>
+    </div>
+    <div class="grid-2">
+      <div class="stack">
+        <h3 class="h3">Linux / macOS</h3>
+        <ol class="steps">
+          <li>Download the archive and the matching <code>checksums-&#123;platform&#125;.txt</code> from the release matrix above.</li>
+          <li>Compute the SHA-256 of the archive:<br /><code>shasum -a 256 maazdb-linux-amd64.tar.gz</code></li>
+          <li>Compare the output against the entry in <code>checksums-linux.txt</code>. Both must match exactly.</li>
+        </ol>
+      </div>
+      <div class="stack">
+        <h3 class="h3">Windows (PowerShell)</h3>
+        <ol class="steps">
+          <li>Download the installer or the <code>.zip</code>, and <code>checksums-windows.txt</code>.</li>
+          <li>Compute the SHA-256 of the artifact:<br /><code>Get-FileHash .\maazdb-windows-amd64.zip -Algorithm SHA256</code></li>
+          <li>Compare the <code>Hash</code> field against the matching line in <code>checksums-windows.txt</code>.</li>
+        </ol>
+      </div>
+    </div>
+  </Section>
+</MarketingLayout>
+
+<style>
+  .lede-block {
+    margin-top: var(--s-4);
+    max-width: 65ch;
+  }
+
+  .lede-block code {
+    background: var(--surface-raised);
+    padding: 1px 6px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    font-size: 0.85em;
+    color: var(--text-primary);
+  }
+
+  .section-head {
+    margin-bottom: var(--s-8);
+  }
+
+  .section-sub {
+    margin-top: var(--s-3);
+    max-width: 60ch;
+  }
+
+  .section-sub code {
+    background: var(--surface-raised);
+    padding: 1px 5px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    font-size: 0.85em;
+    color: var(--text-primary);
+  }
+
+  .steps {
+    padding-left: var(--s-5);
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-relaxed);
+  }
+
+  .steps li::marker {
+    color: var(--amber);
+    font-family: var(--font-mono);
+  }
+
+  .steps code {
+    background: var(--surface-raised);
+    padding: 1px 5px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    font-size: 0.88em;
+    color: var(--text-primary);
+    word-break: break-all;
+  }
+</style>

@@ -1,0 +1,145 @@
+---
+import Badge from '../primitives/Badge.astro';
+import CopyButton from '../interactive/CopyButton.astro';
+import { SDKS } from '../../data/sdks';
+---
+
+<div class="sdk-grid">
+  {SDKS.map((sdk) => (
+    <article class="sdk-card">
+      <header class="sdk-header">
+        <h3 class="sdk-lang">{sdk.language}</h3>
+        <Badge tone="muted">{sdk.version}</Badge>
+      </header>
+
+      <div class="code-block">
+        <pre><code>{sdk.install}</code></pre>
+        <CopyButton text={sdk.install} />
+      </div>
+
+      <dl class="sdk-meta">
+        <dt>Package</dt>
+        <dd><code>{sdk.packageName}</code></dd>
+        <dt>Registry</dt>
+        <dd><a href={sdk.registry.url} rel="noopener">{sdk.registry.label}</a></dd>
+      </dl>
+
+      <footer class="sdk-footer">
+        <a href={sdk.docsHref} class="sdk-link">Docs</a>
+        <a href={sdk.repo} class="sdk-link" rel="noopener">GitHub</a>
+      </footer>
+    </article>
+  ))}
+</div>
+
+<style>
+  .sdk-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--s-4);
+  }
+
+  .sdk-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+    padding: var(--s-5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    min-width: 0;
+    transition: border-color var(--dur-base) var(--ease);
+  }
+
+  .sdk-card:hover {
+    border-color: var(--border-strong);
+  }
+
+  .sdk-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+  }
+
+  .sdk-lang {
+    font-family: var(--font-mono);
+    font-size: var(--fs-md);
+    font-weight: 600;
+    letter-spacing: var(--tracking-tight);
+    color: var(--text-primary);
+    margin: 0;
+  }
+
+  .sdk-meta {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--s-1) var(--s-4);
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    margin: 0;
+  }
+
+  .sdk-meta dt {
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .sdk-meta dd {
+    margin: 0;
+    color: var(--text-secondary);
+    word-break: break-all;
+  }
+
+  .sdk-meta code {
+    font-family: inherit;
+    font-size: inherit;
+    color: var(--text-primary);
+  }
+
+  .sdk-meta a {
+    color: var(--amber);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    text-decoration-color: color-mix(in srgb, var(--amber) 45%, transparent);
+  }
+
+  .sdk-meta a:hover {
+    color: var(--text-primary);
+  }
+
+  .sdk-footer {
+    display: flex;
+    gap: var(--s-4);
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--border);
+    margin-top: auto;
+  }
+
+  .sdk-link {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    transition: color var(--dur-fast) var(--ease);
+  }
+
+  .sdk-link:hover {
+    color: var(--dragon-red);
+  }
+
+  @media (min-width: 640px) {
+    .sdk-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .sdk-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

@@ -1,0 +1,180 @@
+---
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import Section from '../components/primitives/Section.astro';
+import Eyebrow from '../components/primitives/Eyebrow.astro';
+import SdkGrid from '../components/marketing/SdkGrid.astro';
+import TerminalDemo from '../components/interactive/TerminalDemo.astro';
+import { SDKS } from '../data/sdks';
+
+const repos = [
+  { name: 'maazdb', url: 'https://github.com/42Wor/maazdb', role: 'Core server · Protocol v2.1 · Unified releases' },
+  ...SDKS.map((s) => ({ name: s.packageName, url: s.repo, role: `${s.language} SDK · ${s.version}` })),
+];
+---
+
+<MarketingLayout
+  title="Ecosystem"
+  description="The MaazDB ecosystem: core server, four official SDKs, and the CLI."
+>
+  <Section>
+    <Eyebrow>Ecosystem</Eyebrow>
+    <h1 class="h2">Four SDKs. One server. One CLI.</h1>
+    <p class="body lede-block">
+      MaazDB ships one core server and four first-party SDKs, all speaking the same v2.1 wire protocol
+      over TLS 1.3. No REST wrappers, no HTTP gateway — SDKs talk to the server directly.
+    </p>
+  </Section>
+
+  <Section tone="raised">
+    <div class="section-head">
+      <Eyebrow>SDKs</Eyebrow>
+      <h2 class="h2">Official clients</h2>
+      <p class="body section-sub">
+        All four SDKs are version <code>2.0.0</code> and target Protocol v2.1.
+      </p>
+    </div>
+    <SdkGrid />
+  </Section>
+
+  <Section>
+    <div class="section-head">
+      <Eyebrow>Repositories</Eyebrow>
+      <h2 class="h2">Source</h2>
+    </div>
+    <ul class="repo-list">
+      {repos.map((r) => (
+        <li class="repo-row">
+          <a class="repo-link" href={r.url} rel="noopener">
+            <span class="repo-name mono">{r.name}</span>
+            <span class="repo-role">{r.role}</span>
+            <span class="repo-arrow mono" aria-hidden="true">↗</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </Section>
+
+  <Section tone="raised">
+    <div class="section-head">
+      <Eyebrow>CLI</Eyebrow>
+      <h2 class="h2">maazdb-cli</h2>
+    </div>
+    <div class="grid-2">
+      <div class="stack">
+        <h3 class="h3">Non-interactive</h3>
+        <ul class="tech-list">
+          <li><code>-c</code>, <code>--config</code> — path to client config.</li>
+          <li><code>-m</code>, <code>--monitor</code> — monitor mode.</li>
+          <li><code>-s</code>, <code>--source</code> — source SQL file.</li>
+          <li><code>-f</code>, <code>--format</code> — <code>table</code>, <code>json</code>, <code>csv</code>, or <code>tsv</code>.</li>
+          <li>Positional argument — a SQL file to execute.</li>
+        </ul>
+      </div>
+      <div class="stack">
+        <h3 class="h3">Interactive REPL</h3>
+        <ul class="tech-list">
+          <li><code>\l</code> — list databases.</li>
+          <li><code>\d</code> — describe the current schema or table.</li>
+          <li><code>\c</code> — connect or change database.</li>
+          <li><code>\format</code> — change output format in-session.</li>
+          <li><code>S &rsquo;file.sql&rsquo;</code> — source a SQL file from the REPL.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="terminal-block">
+      <h3 class="h3 terminal-title">A short session</h3>
+      <TerminalDemo />
+    </div>
+  </Section>
+</MarketingLayout>
+
+<style>
+  .lede-block {
+    margin-top: var(--s-4);
+    max-width: 65ch;
+  }
+
+  .section-head {
+    margin-bottom: var(--s-8);
+  }
+
+  .section-sub {
+    margin-top: var(--s-3);
+    max-width: 60ch;
+  }
+
+  .section-sub code {
+    background: var(--surface-raised);
+    padding: 1px 5px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    font-size: 0.85em;
+    color: var(--text-primary);
+  }
+
+  .terminal-block {
+    margin-top: var(--s-10);
+  }
+  .terminal-title {
+    margin-bottom: var(--s-4);
+  }
+  .repo-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .repo-row {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .repo-link {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'name arrow'
+      'role role';
+    gap: var(--s-1) var(--s-3);
+    padding: var(--s-4) 0;
+    transition: color var(--dur-fast) var(--ease);
+  }
+
+  .repo-name {
+    grid-area: name;
+    font-family: var(--font-mono);
+    font-size: var(--fs-base);
+    color: var(--text-primary);
+    word-break: break-all;
+  }
+
+  .repo-role {
+    grid-area: role;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+  }
+
+  .repo-arrow {
+    grid-area: arrow;
+    color: var(--text-muted);
+    font-size: var(--fs-md);
+  }
+
+  .repo-link:hover .repo-name {
+    color: var(--dragon-red);
+  }
+  .repo-link:hover .repo-arrow {
+    color: var(--dragon-red);
+  }
+
+  @media (min-width: 768px) {
+    .repo-link {
+      grid-template-columns: 1fr 1fr auto;
+      grid-template-areas: 'name role arrow';
+      align-items: center;
+      gap: var(--s-4);
+      padding: var(--s-5) 0;
+    }
+  }
+</style>
