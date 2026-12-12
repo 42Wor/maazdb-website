@@ -1,0 +1,238 @@
+---
+interface Line {
+  kind: 'prompt' | 'command' | 'output' | 'table' | 'blank';
+  text: string;
+}
+
+const lines: readonly Line[] = [
+  { kind: 'prompt',  text: '$ maazdb-cli' },
+  { kind: 'command', text: 'maazdb> \\c localhost:8888' },
+  { kind: 'output',  text: 'Connected · protocol v2.1 · TLS 1.3' },
+  { kind: 'blank',   text: '' },
+  { kind: 'command', text: 'maazdb> CREATE DATABASE app;' },
+  { kind: 'output',  text: 'OK · 1 statement executed' },
+  { kind: 'blank',   text: '' },
+  { kind: 'command', text: 'maazdb> USE app;' },
+  { kind: 'output',  text: 'Switched to database app' },
+  { kind: 'blank',   text: '' },
+  { kind: 'command', text: 'maazdb> CREATE TABLE users (' },
+  { kind: 'command', text: '       id      Serial PRIMARY KEY,' },
+  { kind: 'command', text: '       email   Text,' },
+  { kind: 'command', text: '       created Timestamp' },
+  { kind: 'command', text: '   );' },
+  { kind: 'output',  text: 'OK · 1 statement executed' },
+  { kind: 'blank',   text: '' },
+  { kind: 'command', text: "maazdb> INSERT INTO users (email) VALUES ('a@example.com');" },
+  { kind: 'output',  text: 'OK · 1 row affected' },
+  { kind: 'blank',   text: '' },
+  { kind: 'command', text: 'maazdb> SELECT id, email FROM users ORDER BY id;' },
+  { kind: 'table',   text: '┌────┬─────────────────┐' },
+  { kind: 'table',   text: '│ id │ email           │' },
+  { kind: 'table',   text: '├────┼─────────────────┤' },
+  { kind: 'table',   text: '│  1 │ a@example.com   │' },
+  { kind: 'table',   text: '└────┴─────────────────┘' },
+  { kind: 'output',  text: '1 row in 2ms' },
+];
+---
+
+<div class="terminal" role="region" aria-label="maazdb-cli session demo">
+  <div class="terminal-header">
+    <span class="terminal-title mono">maazdb-cli</span>
+    <button type="button" class="terminal-play mono" data-terminal-play>
+      <span data-play-label>Run demo</span>
+    </button>
+  </div>
+  <div class="terminal-body" data-terminal-body>
+    {lines.map((l) => (
+      <div
+        class:list={['terminal-line', `terminal-line-${l.kind}`]}
+        data-line
+        data-kind={l.kind}
+        data-text={l.text}
+        hidden
+      ><span data-slot></span></div>
+    ))}
+  </div>
+</div>
+
+<script>
+  const roots = document.querySelectorAll<HTMLElement>('[data-terminal-body]');
+  const sleep = (ms: number): Promise<void> =>
+    new Promise((resolve) => window.setTimeout(resolve, ms));
+
+  roots.forEach((root) => {
+    const container = root.closest<HTMLElement>('.terminal');
+    const btn = container?.querySelector<HTMLButtonElement>('[data-terminal-play]');
+    const label = btn?.querySelector<HTMLElement>('[data-play-label]');
+    const lineEls = Array.from(root.querySelectorAll<HTMLElement>('[data-line]'));
+    if (!btn || !label || lineEls.length === 0) return;
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let playing = false;
+
+    const setText = (el: HTMLElement, text: string): void => {
+      const slot = el.querySelector<HTMLElement>('[data-slot]');
+      if (slot) slot.textContent = text;
+    };
+
+    const reset = (): void => {
+      for (const el of lineEls) {
+        el.setAttribute('hidden', '');
+        setText(el, '');
+      }
+    };
+
+    const revealInstant = (): void => {
+      for (const el of lineEls) {
+        const text = el.getAttribute('data-text') ?? '';
+        el.removeAttribute('hidden');
+        setText(el, text);
+      }
+    };
+
+    const typeLine = async (el: HTMLElement): Promise<void> => {
+      const text = el.getAttribute('data-text') ?? '';
+      const kind = el.getAttribute('data-kind');
+      el.removeAttribute('hidden');
+      if (kind === 'command' && !reduced) {
+        const slot = el.querySelector<HTMLElement>('[data-slot]');
+        if (!slot) return;
+        slot.textContent = '';
+        for (let i = 1; i <= text.length; i++) {
+          slot.textContent = text.slice(0, i);
+          await sleep(11);
+        }
+      } else {
+        setText(el, text);
+        if (!reduced) await sleep(120);
+      }
+    };
+
+    const play = async (): Promise<void> => {
+      if (playing) return;
+      playing = true;
+      btn.disabled = true;
+      label.textContent = 'Playing';
+      reset();
+
+      if (reduced) {
+        revealInstant();
+        label.textContent = 'Replay';
+        playing = false;
+        btn.disabled = false;
+        return;
+      }
+
+      for (const el of lineEls) {
+        const kind = el.getAttribute('data-kind');
+        await typeLine(el);
+        if (kind === 'command') await sleep(180);
+        else if (kind === 'blank') await sleep(40);
+      }
+
+      label.textContent = 'Replay';
+      playing = false;
+      btn.disabled = false;
+    };
+
+    btn.addEventListener('click', () => {
+      void play();
+    });
+  });
+</script>
+
+<style>
+  .terminal {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg);
+    overflow: hidden;
+    font-family: var(--font-mono);
+  }
+
+  .terminal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    padding: var(--s-2) var(--s-3);
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .terminal-title {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .terminal-play {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    padding: 3px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+  }
+
+  .terminal-play:hover:not(:disabled) {
+    border-color: var(--border-strong);
+    background: var(--surface-raised);
+  }
+
+  .terminal-play:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
+  .terminal-body {
+    padding: var(--s-4) var(--s-4);
+    font-size: var(--fs-sm);
+    line-height: 1.55;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+
+  .terminal-line {
+    white-space: pre;
+    min-height: 1.55em;
+  }
+
+  .terminal-line[hidden] {
+    display: none;
+  }
+
+  .terminal-line-prompt {
+    color: var(--text-muted);
+  }
+
+  .terminal-line-command {
+    color: var(--text-primary);
+  }
+
+  .terminal-line-output {
+    color: var(--amber);
+  }
+
+  .terminal-line-table {
+    color: var(--text-secondary);
+  }
+
+  .terminal-line-blank {
+    min-height: 1.55em;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .terminal-line {
+      transition: none;
+    }
+  }
+</style>

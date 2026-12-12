@@ -1,0 +1,72 @@
+---
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import Eyebrow from '../components/primitives/Eyebrow.astro';
+import Button from '../components/primitives/Button.astro';
+import { SITE } from '../data/site';
+---
+
+<MarketingLayout title="Page not found" noindex>
+  <section class="nf">
+    <div class="nf-inner">
+      <img src={SITE.icon} alt="" width="64" height="64" class="nf-mark" loading="eager" decoding="async" />
+      <Eyebrow>Error 404</Eyebrow>
+      <h1 class="nf-title">This page does not exist.</h1>
+      <p class="nf-body">
+        The link may be stale, or the page may have moved during the v13.6.0 rollout.
+        Try the documentation, or head back to the homepage.
+      </p>
+      <div class="nf-links">
+        <Button href="/" variant="primary">Home</Button>
+        <Button href="/docs/" variant="ghost">Documentation</Button>
+      </div>
+    </div>
+  </section>
+</MarketingLayout>
+
+<style>
+  .nf {
+    padding-block: clamp(4rem, 12vw, 10rem);
+  }
+
+  .nf-inner {
+    width: 100%;
+    max-width: 600px;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-4);
+  }
+
+  .nf-mark {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+    opacity: 0.85;
+  }
+
+  .nf-title {
+    font-size: var(--fs-3xl);
+    line-height: var(--lh-tight);
+    letter-spacing: var(--tracking-tight);
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0;
+  }
+
+  .nf-body {
+    font-size: var(--fs-base);
+    line-height: var(--lh-relaxed);
+    color: var(--text-secondary);
+    margin: 0;
+    max-width: 48ch;
+  }
+
+  .nf-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-2);
+  }
+</style>

@@ -1,0 +1,66 @@
+---
+type Variant = 'primary' | 'ghost' | 'danger';
+interface Props {
+  href?: string;
+  variant?: Variant;
+  type?: 'button' | 'submit';
+  class?: string;
+}
+const { href, variant = 'primary', type = 'button', class: className } = Astro.props;
+---
+
+{href ? (
+  <a href={href} class:list={['btn', `btn-${variant}`, className]}>
+    <slot />
+  </a>
+) : (
+  <button type={type} data-button class:list={['btn', `btn-${variant}`, className]}>
+    <slot />
+  </button>
+)}
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-2);
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    padding: var(--s-2) var(--s-4);
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+    text-align: center;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: var(--dragon-red);
+    color: var(--text-primary);
+    border-color: var(--dragon-red);
+  }
+  .btn-primary:hover {
+    background: color-mix(in srgb, var(--dragon-red) 85%, black);
+    border-color: color-mix(in srgb, var(--dragon-red) 85%, black);
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-primary);
+    border-color: var(--border);
+  }
+  .btn-ghost:hover {
+    border-color: var(--border-strong);
+    background: var(--surface);
+  }
+  .btn-danger {
+    background: transparent;
+    color: var(--dragon-red);
+    border-color: color-mix(in srgb, var(--dragon-red) 45%, var(--border));
+  }
+  .btn-danger:hover {
+    background: color-mix(in srgb, var(--dragon-red) 12%, transparent);
+  }
+</style>

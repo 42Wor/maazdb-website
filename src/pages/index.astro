@@ -1,0 +1,306 @@
+---
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import Section from '../components/primitives/Section.astro';
+import Eyebrow from '../components/primitives/Eyebrow.astro';
+import Badge from '../components/primitives/Badge.astro';
+import Button from '../components/primitives/Button.astro';
+import SdkGrid from '../components/marketing/SdkGrid.astro';
+import InstallerTabs from '../components/interactive/InstallerTabs.astro';
+import ProtocolFrameInspector from '../components/interactive/ProtocolFrameInspector.astro';
+import { SITE } from '../data/site';
+import { PLATFORMS, INSTALL_SCRIPTS } from '../data/releases';
+---
+
+<MarketingLayout
+  title="Rust relational database"
+  description="MaazDB — Rust relational database. Columnar storage, MVCC, TLS 1.3 wire protocol, ChaCha20 page encryption, four official SDKs."
+>
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <Eyebrow>v13.6.0 · Protocol 2.1</Eyebrow>
+        <h1 class="display">A relational database built for the long run.</h1>
+        <p class="lede">
+          Columnar storage on an LSM write path. MVCC with <code>xmin</code>/<code>xmax</code>.
+          ChaCha20 page encryption at rest, TLS 1.3 on the wire. Four official SDKs, one verified wire protocol.
+        </p>
+        <div class="cta-row">
+          <Button href="/install/" variant="primary">Install</Button>
+          <Button href="/docs/" variant="ghost">Read the docs</Button>
+        </div>
+        <div class="hero-meta">
+          <Badge tone="red">{SITE.version}</Badge>
+          {PLATFORMS.map((p) => (
+            <Badge tone="muted">{p.label} · {p.arch}</Badge>
+          ))}
+        </div>
+      </div>
+
+      <figure class="hero-figure">
+        <img
+          src="/images/storage-engine.png"
+          alt="MaazDB storage engine: WAL, MemTable, Columnar Disk, PrimaryKeyIndex, MVCC."
+          width="1800"
+          height="1100"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+        />
+        <figcaption>
+          WAL → MemTable → Columnar Disk. Indexed by <code>PrimaryKeyIndex</code>, versioned by MVCC.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <Section tone="raised">
+    <div class="grid-2 grid-2-img-wide">
+      <div class="stack">
+        <Eyebrow>Storage &amp; encryption</Eyebrow>
+        <h2 class="h2">Page-level encryption, honest about what it does.</h2>
+        <p class="body">
+          Every on-disk page is encrypted in place with <code>ChaCha20</code>. Each page carries its own
+          12-byte random nonce at the start of the page buffer. No envelope keys, no KMS integration, no
+          authenticated-encryption tag — a stream cipher at rest, exactly as specified.
+        </p>
+        <ul class="tech-list">
+          <li><strong>Write path</strong> — WAL first, then MemTable, then columnar segments on disk.</li>
+          <li><strong>MVCC</strong> — row versions tracked by <code>xmin</code> and <code>xmax</code>; readers never block writers.</li>
+          <li><strong>In transit</strong> — TLS 1.3 through <code>rustls</code>/<code>tokio-rustls</code>, TCP_NODELAY enabled.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <img
+          src="/images/encryption-flow.png"
+          alt="MaazDB page encryption flow: 12-byte nonce prefix, ChaCha20 ciphertext per page."
+          width="1600"
+          height="1000"
+          loading="lazy"
+          decoding="async"
+        />
+        <figcaption>Page layout: 12-byte nonce ‖ ChaCha20 ciphertext. NONCE_SIZE = 12.</figcaption>
+      </figure>
+    </div>
+  </Section>
+
+  <Section>
+    <div class="grid-2 grid-2-img-wide reverse">
+      <div class="stack">
+        <Eyebrow>Protocol v2.1</Eyebrow>
+        <h2 class="h2">Eight bytes of header. Ten megabytes of payload.</h2>
+        <p class="body">
+          Every client — CLI, Rust, Python, Go, Node.js — speaks the same v2.1 wire protocol over TLS 1.3.
+          An 8-byte big-endian frame precedes every message, with a strict 10 MB cap on the payload.
+        </p>
+        <ul class="tech-list">
+          <li><code>ptype</code> (u8) — <code>0x10</code> CHALLENGE_REQ, <code>0x11</code> CHALLENGE_RESP, <code>0x12</code> AUTH_OK, <code>0x13</code> AUTH_ERR, <code>0x20</code> QUERY, <code>0x02</code> MSG, <code>0x03</code> DATA.</li>
+          <li><code>flags</code> (u8) — <code>FLAG_EARLY_DATA</code> active; <code>FLAG_COMPRESSED</code> and <code>FLAG_LAST_CHUNK</code> reserved, not active in v13.6.0.</li>
+          <li><code>req_id</code> (u16 BE) — correlation id. <code>payload_len</code> (u32 BE) — payload bytes.</li>
+          <li>Handshake — 32-byte server nonce, HMAC-SHA256 response, Argon2id password verification against <code>SystemCatalog</code>.</li>
+        </ul>
+      </div>
+      <figure class="figure">
+        <img
+          src="/images/protocol-v2-frame.png"
+          alt="Protocol v2.1 frame layout: ptype, flags, req_id, payload_len."
+          width="1800"
+          height="900"
+          loading="lazy"
+          decoding="async"
+        />
+        <figcaption>8-byte big-endian header, 10 MB maximum payload.</figcaption>
+      </figure>
+    </div>
+
+    <div class="inspector-block">
+      <h3 class="h3 inspector-title">Inspect the frame</h3>
+      <ProtocolFrameInspector />
+    </div>
+  </Section>
+
+  <Section tone="raised">
+    <div class="section-head">
+      <Eyebrow>Official SDKs</Eyebrow>
+      <h2 class="h2">Four languages. One wire protocol.</h2>
+      <p class="body section-sub">
+        Each SDK targets Protocol v2.1 over TLS 1.3. All four are <code>2.0.0</code>.
+      </p>
+    </div>
+    <SdkGrid />
+  </Section>
+
+  <Section>
+    <div class="install-block">
+      <div class="stack">
+        <Eyebrow>Install</Eyebrow>
+        <h2 class="h2">One line, then you&rsquo;re running.</h2>
+        <p class="body">
+          The installer resolves the correct archive for your platform, verifies the checksum, and
+          places <code>maazdb</code> on your path. Full release matrix and manual options live on the
+          install page.
+        </p>
+      </div>
+      <InstallerTabs
+        label="Install method"
+        tabs={[
+          { id: 'sh', label: 'Unix (sh)', command: INSTALL_SCRIPTS.sh.command },
+          { id: 'ps1', label: 'Windows (PowerShell)', command: INSTALL_SCRIPTS.ps1.command },
+        ]}
+      />
+      <div class="install-links">
+        <Button href="/install/" variant="primary">Full install guide</Button>
+        <a class="install-secondary" href="https://github.com/42Wor/maazdb/releases/tag/v13.6.0" rel="noopener">
+          Release notes
+        </a>
+      </div>
+    </div>
+  </Section>
+</MarketingLayout>
+
+<style>
+  .hero {
+    padding-block: clamp(3rem, 8vw, 6rem);
+  }
+
+  .hero-inner {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--s-8);
+    width: 100%;
+    max-width: var(--container);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+    align-items: center;
+  }
+
+  .hero-text {
+    min-width: 0;
+  }
+
+  .display {
+    margin: var(--s-4) 0 var(--s-5);
+    font-size: var(--fs-4xl);
+    line-height: var(--lh-tight);
+    letter-spacing: var(--tracking-tight);
+    font-weight: 600;
+    color: var(--text-primary);
+    max-width: 18ch;
+  }
+
+  .lede {
+    font-size: var(--fs-md);
+    line-height: var(--lh-relaxed);
+    color: var(--text-secondary);
+    max-width: 60ch;
+    margin: 0 0 var(--s-8);
+  }
+
+  .lede code {
+    background: var(--surface-raised);
+    padding: 1px 6px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    font-size: 0.85em;
+    color: var(--text-primary);
+  }
+
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-bottom: var(--s-6);
+  }
+
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
+  .hero-figure {
+    margin: 0;
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .hero-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .hero-figure figcaption {
+    padding: var(--s-3) var(--s-4);
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+    line-height: var(--lh-snug);
+  }
+
+  .hero-figure figcaption code {
+    color: var(--text-secondary);
+  }
+
+  .section-head {
+    margin-bottom: var(--s-8);
+  }
+
+  .section-sub {
+    margin-top: var(--s-3);
+    max-width: 60ch;
+  }
+
+  .section-sub code {
+    background: var(--surface-raised);
+    padding: 1px 5px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    font-size: 0.85em;
+    color: var(--text-primary);
+  }
+
+  .inspector-block {
+    margin-top: var(--s-12);
+  }
+  .inspector-title {
+    margin-bottom: var(--s-5);
+  }
+  .install-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-6);
+    max-width: 720px;
+  }
+
+  .install-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-4);
+  }
+
+  .install-secondary {
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+    color: var(--text-secondary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--border-strong);
+    transition: color var(--dur-fast) var(--ease);
+  }
+
+  .install-secondary:hover {
+    color: var(--text-primary);
+  }
+
+  @media (min-width: 1024px) {
+    .hero-inner {
+      grid-template-columns: 1fr 1.1fr;
+      gap: var(--s-16);
+    }
+  }
+</style>

@@ -1,0 +1,45 @@
+---
+interface Props {
+  text: string;
+  label?: string;
+}
+const { text, label = 'Copy' } = Astro.props;
+---
+
+<button
+  type="button"
+  class="copy-btn"
+  data-copy={text}
+  data-copied="false"
+  aria-label={`${label} to clipboard`}
+>
+  <span data-copy-label>{label}</span>
+</button>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-copy]');
+  buttons.forEach((btn) => {
+    if (btn.dataset.copyBound === 'true') return;
+    btn.dataset.copyBound = 'true';
+
+    btn.addEventListener('click', async () => {
+      const text = btn.getAttribute('data-copy') ?? '';
+      const label = btn.querySelector<HTMLElement>('[data-copy-label]');
+      if (!label) return;
+
+      const original = label.textContent ?? 'Copy';
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.dataset.copied = 'true';
+        label.textContent = 'Copied';
+      } catch {
+        btn.dataset.copied = 'false';
+        label.textContent = 'Failed';
+      }
+      window.setTimeout(() => {
+        btn.dataset.copied = 'false';
+        label.textContent = original;
+      }, 1500);
+    });
+  });
+</script>

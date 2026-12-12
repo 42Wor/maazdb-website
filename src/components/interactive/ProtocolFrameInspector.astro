@@ -1,0 +1,376 @@
+---
+import { FRAME_FIELDS, PTYPES, FLAGS, PROTOCOL } from '../../data/protocol-v2';
+
+function hex(code: number): string {
+  return '0x' + code.toString(16).padStart(2, '0');
+}
+---
+
+<div class="pfi" data-pfi>
+  <div class="pfi-header">
+    <p class="pfi-header-label mono">8-byte header · big-endian · {PROTOCOL.maxPayloadBytes / (1024 * 1024)} MB cap</p>
+  </div>
+
+  <div class="pfi-frame" role="tablist" aria-label="Frame header fields">
+    {FRAME_FIELDS.map((f, i) => (
+      <button
+        type="button"
+        role="tab"
+        id={`pfi-tab-${f.name}`}
+        aria-controls={`pfi-panel-${f.name}`}
+        aria-selected={i === 0 ? 'true' : 'false'}
+        tabindex={i === 0 ? 0 : -1}
+        class="pfi-seg"
+        data-pfi-seg
+      >
+        <span class="pfi-seg-name mono">{f.name}</span>
+        <span class="pfi-seg-meta mono">{f.size}B · {f.type}</span>
+      </button>
+    ))}
+  </div>
+
+  <div class="pfi-details">
+    {FRAME_FIELDS.map((f, i) => (
+      <div
+        role="tabpanel"
+        id={`pfi-panel-${f.name}`}
+        aria-labelledby={`pfi-tab-${f.name}`}
+        class="pfi-panel"
+        hidden={i !== 0}
+        data-pfi-panel
+      >
+        <dl class="pfi-dl">
+          <dt>Field</dt>
+          <dd><code>{f.name}</code></dd>
+          <dt>Type</dt>
+          <dd><code>{f.type}</code></dd>
+          <dt>Offset</dt>
+          <dd><code>byte {f.offset}</code></dd>
+          <dt>Size</dt>
+          <dd><code>{f.size} byte{f.size === 1 ? '' : 's'}</code></dd>
+          <dt>Endianness</dt>
+          <dd>{f.endian === '—' ? 'not applicable' : <code>{f.endian}</code>}</dd>
+          <dt>Description</dt>
+          <dd>{f.description}</dd>
+        </dl>
+      </div>
+    ))}
+  </div>
+
+  <div class="pfi-tables">
+    <div class="pfi-table-block">
+      <h3 class="pfi-table-title mono">ptype</h3>
+      <div class="scroll-x">
+        <table class="pfi-table">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Name</th>
+              <th>Dir</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {PTYPES.map((p) => (
+              <tr>
+                <td><code>{hex(p.code)}</code></td>
+                <td><code>{p.name}</code></td>
+                <td><span class="pfi-dir mono">{p.direction}</span></td>
+                <td>{p.description}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="pfi-table-block">
+      <h3 class="pfi-table-title mono">flags</h3>
+      <div class="scroll-x">
+        <table class="pfi-table">
+          <thead>
+            <tr>
+              <th>Bit</th>
+              <th>Name</th>
+              <th>Status</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {FLAGS.map((f) => (
+              <tr>
+                <td><code>{hex(f.bit)}</code></td>
+                <td><code>{f.name}</code></td>
+                <td>
+                  <span class:list={['pfi-status', `pfi-status-${f.status}`]}>
+                    {f.status}
+                  </span>
+                </td>
+                <td>{f.description}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const groups = document.querySelectorAll<HTMLElement>('[data-pfi]');
+  groups.forEach((group) => {
+    const tabs = Array.from(group.querySelectorAll<HTMLButtonElement>('[data-pfi-seg]'));
+    const panels = Array.from(group.querySelectorAll<HTMLElement>('[data-pfi-panel]'));
+    if (tabs.length !== panels.length || tabs.length === 0) return;
+
+    const activate = (idx: number): void => {
+      tabs.forEach((t, i) => {
+        const on = i === idx;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+      });
+      panels.forEach((p, i) => {
+        if (i === idx) p.removeAttribute('hidden');
+        else p.setAttribute('hidden', '');
+      });
+    };
+
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => activate(i));
+      t.addEventListener('keydown', (e: KeyboardEvent) => {
+        let next = -1;
+        if (e.key === 'ArrowRight') next = (i + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') next = (i - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = tabs.length - 1;
+        if (next >= 0) {
+          activate(next);
+          tabs[next].focus();
+          e.preventDefault();
+        }
+      });
+    });
+  });
+</script>
+
+<style>
+  .pfi {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .pfi-header {
+    padding: var(--s-3) var(--s-4);
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .pfi-header-label {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    margin: 0;
+  }
+
+  .pfi-frame {
+    display: grid;
+    grid-template-columns: 1fr 1fr 2fr 4fr;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .pfi-seg {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: var(--s-3) var(--s-3);
+    background: transparent;
+    border: 0;
+    border-right: 1px solid var(--border);
+    cursor: pointer;
+    text-align: left;
+    transition: background var(--dur-fast) var(--ease);
+    min-width: 0;
+  }
+
+  .pfi-seg:last-child {
+    border-right: 0;
+  }
+
+  .pfi-seg:hover {
+    background: var(--surface-raised);
+  }
+
+  .pfi-seg[aria-selected='true'] {
+    background: color-mix(in srgb, var(--dragon-red) 10%, var(--surface));
+    box-shadow: inset 0 -2px 0 var(--dragon-red);
+  }
+
+  .pfi-seg-name {
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+  }
+
+  .pfi-seg-meta {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .pfi-details {
+    padding: var(--s-4);
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    min-height: 180px;
+  }
+
+  .pfi-panel[hidden] {
+    display: none;
+  }
+
+  .pfi-dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: var(--s-2) var(--s-4);
+    margin: 0;
+    font-size: var(--fs-sm);
+  }
+
+  .pfi-dl dt {
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding-top: 1px;
+  }
+
+  .pfi-dl dd {
+    margin: 0;
+    color: var(--text-secondary);
+    word-break: break-word;
+  }
+
+  .pfi-dl code {
+    font-family: var(--font-mono);
+    background: var(--surface-raised);
+    padding: 1px 5px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    font-size: 0.88em;
+  }
+
+  .pfi-tables {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .pfi-table-block {
+    padding: var(--s-4);
+    border-top: 1px solid var(--border);
+    min-width: 0;
+  }
+
+  .pfi-table-block:first-child {
+    border-top: 0;
+  }
+
+  .pfi-table-title {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--amber);
+    margin: 0 0 var(--s-3);
+  }
+
+  .pfi-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-xs);
+    font-family: var(--font-mono);
+  }
+
+  .pfi-table th {
+    text-align: left;
+    padding: var(--s-2) var(--s-3);
+    font-weight: 500;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size: 10px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  .pfi-table td {
+    padding: var(--s-2) var(--s-3);
+    border-bottom: 1px solid var(--border);
+    color: var(--text-secondary);
+    vertical-align: top;
+    line-height: var(--lh-snug);
+  }
+
+  .pfi-table tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .pfi-table code {
+    font-family: inherit;
+    font-size: inherit;
+    color: var(--text-primary);
+  }
+
+  .pfi-dir {
+    color: var(--text-muted);
+    font-size: 10px;
+  }
+
+  .pfi-status {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 1px 5px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  .pfi-status-active {
+    border-color: color-mix(in srgb, var(--amber) 45%, var(--border));
+    color: var(--amber);
+  }
+
+  .pfi-status-reserved {
+    color: var(--text-muted);
+  }
+
+  @media (min-width: 768px) {
+    .pfi-tables {
+      grid-template-columns: 1fr 1fr;
+    }
+    .pfi-table-block {
+      border-top: 0;
+      border-left: 1px solid var(--border);
+    }
+    .pfi-table-block:first-child {
+      border-left: 0;
+    }
+  }
+</style>
