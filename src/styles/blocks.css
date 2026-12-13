@@ -36,6 +36,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-width: 72px;
+  min-height: 38px;
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
   font-weight: 500;
@@ -53,7 +55,7 @@
 
 .copy-btn:hover {
   color: var(--text-primary);
-  background: color-mix(in srgb, var(--dragon-red) 12%, var(--surface-raised));
+  background: color-mix(in srgb, var(--amber) 14%, var(--surface-raised));
 }
 
 .copy-btn[data-copied='true'] {

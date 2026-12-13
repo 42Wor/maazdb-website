@@ -11,16 +11,8 @@ interface Props {
 
 const { title, description, noindex } = Astro.props;
 ---
-
 <BaseLayout title={title} description={description} noindex={noindex}>
   <SiteHeader slot="header" />
   <slot />
   <SiteFooter slot="footer" />
 </BaseLayout>
-
-<style>
-  :global(html) {
-    background: var(--bg);
-    color-scheme: dark;
-  }
-</style>

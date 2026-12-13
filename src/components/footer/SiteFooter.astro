@@ -2,20 +2,19 @@
 import { SITE } from '../../data/site';
 const year = new Date().getFullYear();
 ---
-
 <footer class="site-footer">
   <div class="footer-inner">
     <div class="footer-brand">
       <a href="/" class="footer-logo" aria-label={`${SITE.name} home`}>
         <img src={SITE.icon} alt="" width="24" height="24" />
         <span class="footer-name">{SITE.name}</span>
+        <span class="footer-ver mono">{SITE.version}</span>
       </a>
-      <p class="footer-tag">Rust relational database. Columnar storage, MVCC, TLS 1.3 wire protocol.</p>
-      <p class="footer-version">
-        <span class="mono">{SITE.version}</span> · <span class="mono">Protocol v2.1</span>
+      <p class="footer-tag">
+        Rust relational database built around columnar storage, MVCC, ChaCha20 page encryption, and TLS 1.3 wire protocol.
       </p>
+      <p class="footer-version mono">Protocol v2.1 · LSM + MVCC · ChaCha20</p>
     </div>
-
     <div class="footer-cols">
       <div class="footer-col">
         <h2 class="footer-col-title">Product</h2>
@@ -26,7 +25,15 @@ const year = new Date().getFullYear();
           <li><a href="/docs/protocol/">Wire protocol</a></li>
         </ul>
       </div>
-
+      <div class="footer-col">
+        <h2 class="footer-col-title">Architecture</h2>
+        <ul>
+          <li><a href="/docs/cli/">CLI reference</a></li>
+          <li><a href="/docs/sql/">SQL dialect</a></li>
+          <li><a href="/docs/storage/">Storage engine</a></li>
+          <li><a href="/docs/security/">Security model</a></li>
+        </ul>
+      </div>
       <div class="footer-col">
         <h2 class="footer-col-title">SDKs</h2>
         <ul>
@@ -36,7 +43,6 @@ const year = new Date().getFullYear();
           <li><a href="/docs/sdk-node/">Node.js</a></li>
         </ul>
       </div>
-
       <div class="footer-col">
         <h2 class="footer-col-title">Elsewhere</h2>
         <ul>
@@ -47,39 +53,38 @@ const year = new Date().getFullYear();
       </div>
     </div>
   </div>
-
   <div class="footer-bottom">
     <div class="footer-bottom-inner">
       <p class="footer-copy">© {year} {SITE.name}</p>
-      <a class="footer-email" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      <div class="footer-bottom-links">
+        <a class="footer-email" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        <span aria-hidden="true">·</span>
+        <a class="footer-top" href="#main">Back to top ↑</a>
+      </div>
     </div>
   </div>
 </footer>
-
 <style>
   .site-footer {
-    margin-top: var(--s-12);
+    margin-top: auto;
     border-top: 1px solid var(--border);
     background: var(--surface);
   }
-
   .footer-inner {
     display: grid;
     grid-template-columns: 1fr;
-    gap: var(--s-8);
+    gap: var(--s-10);
     width: 100%;
     max-width: var(--container);
     margin-inline: auto;
-    padding: var(--s-10) var(--gutter);
+    padding: var(--s-12) var(--gutter);
   }
-
   .footer-brand {
     display: flex;
     flex-direction: column;
     gap: var(--s-3);
     min-width: 0;
   }
-
   .footer-logo {
     display: inline-flex;
     align-items: center;
@@ -88,37 +93,39 @@ const year = new Date().getFullYear();
     font-weight: 600;
     color: var(--text-primary);
   }
-
   .footer-logo img {
     width: 24px;
     height: 24px;
     object-fit: contain;
   }
-
   .footer-name {
     font-size: var(--fs-md);
     letter-spacing: var(--tracking-tight);
   }
-
+  .footer-ver {
+    font-size: var(--fs-xs);
+    color: var(--amber);
+    padding: 1px 6px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+  }
   .footer-tag {
     color: var(--text-secondary);
     font-size: var(--fs-sm);
-    max-width: 40ch;
-    line-height: var(--lh-snug);
+    max-width: 38ch;
+    line-height: var(--lh-relaxed);
   }
-
   .footer-version {
     font-family: var(--font-mono);
     font-size: var(--fs-xs);
     color: var(--text-muted);
   }
-
   .footer-cols {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--s-6);
+    gap: var(--s-8) var(--s-6);
   }
-
   .footer-col-title {
     font-family: var(--font-mono);
     font-size: var(--fs-xs);
@@ -128,7 +135,6 @@ const year = new Date().getFullYear();
     color: var(--text-muted);
     margin-bottom: var(--s-3);
   }
-
   .footer-col ul {
     list-style: none;
     padding: 0;
@@ -137,22 +143,18 @@ const year = new Date().getFullYear();
     flex-direction: column;
     gap: var(--s-2);
   }
-
   .footer-col a {
     font-size: var(--fs-sm);
     color: var(--text-secondary);
     transition: color var(--dur-fast) var(--ease);
   }
-
   .footer-col a:hover {
-    color: var(--text-primary);
+    color: var(--link);
   }
-
   .footer-bottom {
     border-top: 1px solid var(--border);
     background: var(--bg);
   }
-
   .footer-bottom-inner {
     display: flex;
     flex-wrap: wrap;
@@ -167,32 +169,35 @@ const year = new Date().getFullYear();
     font-size: var(--fs-xs);
     color: var(--text-muted);
   }
-
   .footer-copy {
     margin: 0;
   }
-
-  .footer-email {
+  .footer-bottom-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3);
+  }
+  .footer-email,
+  .footer-top {
     color: var(--text-secondary);
     transition: color var(--dur-fast) var(--ease);
-    word-break: break-all;
+    word-break: break-word;
   }
-
-  .footer-email:hover {
-    color: var(--dragon-red);
+  .footer-email:hover,
+  .footer-top:hover {
+    color: var(--link);
   }
-
   @media (min-width: 640px) {
     .footer-cols {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
-
   @media (min-width: 1024px) {
     .footer-inner {
-      grid-template-columns: 1.2fr 2fr;
+      grid-template-columns: 1.15fr 2fr;
       gap: var(--s-16);
-      padding-block: var(--s-12);
+      padding-block: var(--s-16);
     }
   }
 </style>

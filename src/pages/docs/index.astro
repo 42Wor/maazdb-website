@@ -5,30 +5,44 @@ import { getCollection } from 'astro:content';
 const docs = await getCollection('docs');
 const sorted = [...docs].sort((a, b) => a.data.order - b.data.order);
 const sections = ['Getting started', 'Using MaazDB', 'Architecture', 'SDKs'] as const;
+const toSlug = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
 const grouped = sections.map((section) => ({
   section,
+  slug: toSlug(section),
   docs: sorted.filter((d) => d.data.section === section),
 }));
----
 
+const headings = grouped.map((g) => ({
+  depth: 2,
+  slug: g.slug,
+  text: g.section,
+}));
+---
 <DocsLayout
   title="Documentation"
   description="MaazDB documentation: installation, configuration, CLI, SQL, operations, storage, security, protocol, and SDKs."
+  headings={headings}
 >
   <p>
     Documentation for MaazDB v13.6.0. Each section is grouped by how it is used: getting started,
     day-to-day operations, the architecture of the engine, and the four official SDKs.
   </p>
-
   <div class="docs-index-grid">
     {grouped.map((g) => (
-      <section class="docs-index-section">
-        <h2 class="docs-index-section-title mono">{g.section}</h2>
+      <section class="docs-index-section" aria-labelledby={g.slug}>
+        <div class="docs-index-section-head">
+          <h2 id={g.slug} class="docs-index-section-title mono">{g.section}</h2>
+          <span class="docs-index-count mono">{g.docs.length}</span>
+        </div>
         <ul class="docs-index-list">
           {g.docs.map((d) => (
             <li class="docs-index-item">
               <a class="docs-index-link" href={`/docs/${d.id}/`}>
-                <span class="docs-index-title">{d.data.title}</span>
+                <span class="docs-index-row">
+                  <span class="docs-index-title">{d.data.title}</span>
+                  <span class="docs-index-arrow mono" aria-hidden="true">→</span>
+                </span>
                 <span class="docs-index-desc">{d.data.description}</span>
               </a>
             </li>
@@ -38,7 +52,6 @@ const grouped = sections.map((section) => ({
     ))}
   </div>
 </DocsLayout>
-
 <style>
   .docs-index-grid {
     display: grid;
@@ -46,64 +59,88 @@ const grouped = sections.map((section) => ({
     gap: var(--s-8);
     margin-top: var(--s-8);
   }
-
+  .docs-index-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2);
+    margin: 0 0 var(--s-3);
+    padding-bottom: var(--s-2);
+    border-bottom: 1px solid var(--border);
+  }
   .docs-index-section-title {
     font-family: var(--font-mono);
     font-size: var(--fs-xs);
     font-weight: 500;
     letter-spacing: var(--tracking-wide);
     text-transform: uppercase;
-    color: var(--text-muted);
-    margin: 0 0 var(--s-3);
-    padding-bottom: var(--s-2);
-    border-bottom: 1px solid var(--border);
+    color: var(--amber);
+    margin: 0 !important;
+    scroll-margin-top: 90px;
   }
-
+  .docs-index-count {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
   .docs-index-list {
-    list-style: none;
-    padding: 0;
+    list-style: none !important;
+    padding: 0 !important;
     margin: 0;
     display: flex;
     flex-direction: column;
+    gap: var(--s-2);
   }
-
-  .docs-index-item {
-    border-bottom: 1px solid var(--border);
+  .docs-index-list > li {
+    padding-left: 0 !important;
   }
-
-  .docs-index-item:last-child {
-    border-bottom: 0;
+  .docs-index-list > li::before {
+    content: none !important;
   }
-
   .docs-index-link {
     display: flex;
     flex-direction: column;
     gap: var(--s-1);
-    padding: var(--s-3) 0;
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
     color: var(--text-primary);
-    transition: color var(--dur-fast) var(--ease);
+    text-decoration: none !important;
+    transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
   }
-
-  .docs-index-link:hover .docs-index-title {
-    color: var(--dragon-red);
+  .docs-index-link:hover {
+    border-color: var(--amber);
+    background: var(--surface-raised);
   }
-
+  .docs-index-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2);
+  }
   .docs-index-title {
     font-size: var(--fs-base);
     font-weight: 500;
     color: var(--text-primary);
   }
-
+  .docs-index-arrow {
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+    transition: color var(--dur-fast) var(--ease);
+  }
+  .docs-index-link:hover .docs-index-title,
+  .docs-index-link:hover .docs-index-arrow {
+    color: var(--link);
+  }
   .docs-index-desc {
     font-size: var(--fs-sm);
     color: var(--text-muted);
     line-height: var(--lh-snug);
   }
-
   @media (min-width: 768px) {
     .docs-index-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--s-10) var(--s-8);
+      gap: var(--s-8);
     }
   }
 </style>

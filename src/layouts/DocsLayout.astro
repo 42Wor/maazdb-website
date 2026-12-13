@@ -5,10 +5,8 @@ import SiteFooter from '../components/footer/SiteFooter.astro';
 import DocsSidebar from '../components/docs/DocsSidebar.astro';
 import DocsToc from '../components/docs/DocsToc.astro';
 import DocsPager from '../components/docs/DocsPager.astro';
-import ThemeToggle from '../components/nav/ThemeToggle.astro';
 import DocsSearch from '../components/interactive/DocsSearch.astro';
 import '../styles/prose.css';
-import '../styles/docs-light.css';
 import type { CollectionEntry } from 'astro:content';
 
 interface Heading {
@@ -32,21 +30,6 @@ const pageTitle = currentSlug ? `${title}` : title;
 ---
 
 <BaseLayout title={pageTitle} description={description}>
-  <Fragment slot="head">
-    <script is:inline>
-      (function () {
-        var stored = null;
-        try {
-          stored = localStorage.getItem('maazdb.docs.theme');
-        } catch (err) {
-          stored = null;
-        }
-        if (stored === 'light' || stored === 'dark') {
-          document.documentElement.setAttribute('data-theme', stored);
-        }
-      })();
-    </script>
-  </Fragment>
 
   <SiteHeader slot="header" />
 
@@ -74,7 +57,6 @@ const pageTitle = currentSlug ? `${title}` : title;
             </>
           )}
         </nav>
-        <ThemeToggle />
       </div>
 
       <article class="prose docs-prose">
@@ -190,7 +172,7 @@ const pageTitle = currentSlug ? `${title}` : title;
   }
 
   .docs-breadcrumb a:hover {
-    color: var(--dragon-red);
+    color: var(--link);
   }
 
   .docs-breadcrumb-current {

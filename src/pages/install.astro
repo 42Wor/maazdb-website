@@ -55,8 +55,8 @@ import { INSTALL_SCRIPTS } from '../data/releases';
       <Eyebrow>Procedure</Eyebrow>
       <h2 class="h2">Verify the checksum</h2>
     </div>
-    <div class="grid-2">
-      <div class="stack">
+    <div class="grid-2 checksum-grid">
+      <div class="stack checksum-card">
         <h3 class="h3">Linux / macOS</h3>
         <ol class="steps">
           <li>Download the archive and the matching <code>checksums-&#123;platform&#125;.txt</code> from the release matrix above.</li>
@@ -64,7 +64,7 @@ import { INSTALL_SCRIPTS } from '../data/releases';
           <li>Compare the output against the entry in <code>checksums-linux.txt</code>. Both must match exactly.</li>
         </ol>
       </div>
-      <div class="stack">
+      <div class="stack checksum-card">
         <h3 class="h3">Windows (PowerShell)</h3>
         <ol class="steps">
           <li>Download the installer or the <code>.zip</code>, and <code>checksums-windows.txt</code>.</li>
@@ -133,5 +133,14 @@ import { INSTALL_SCRIPTS } from '../data/releases';
     font-size: 0.88em;
     color: var(--text-primary);
     word-break: break-all;
+  }
+  .checksum-grid {
+    align-items: stretch;
+  }
+  .checksum-card {
+    padding: var(--s-6);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg);
   }
 </style>

@@ -3,7 +3,7 @@ interface Props {
   label?: string;
   placeholder?: string;
 }
-const { label = 'Search documentation', placeholder = 'Search docs…' } = Astro.props;
+const { label = 'Search documentation', placeholder = 'Search docs… (Ctrl+K)' } = Astro.props;
 ---
 
 <div class="docs-search" data-docs-search>
@@ -239,6 +239,16 @@ const { label = 'Search documentation', placeholder = 'Search docs…' } = Astro
         input.setAttribute('aria-expanded', 'false');
       }
     });
+    if (root.dataset.shortcutBound !== 'true') {
+      root.dataset.shortcutBound = 'true';
+      document.addEventListener('keydown', (e: KeyboardEvent) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          input.focus();
+          input.select();
+        }
+      });
+    }
   });
 </script>
 

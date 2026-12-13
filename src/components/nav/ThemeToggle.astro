@@ -1,80 +1,101 @@
 ---
+const options = [
+  { id: 'dark', label: 'Dark' },
+  { id: 'light', label: 'Light' },
+  { id: 'system', label: 'Auto' },
+] as const;
 ---
-
-<button
-  type="button"
-  class="theme-toggle mono"
-  data-theme-toggle
-  aria-label="Switch to light mode"
->
-  <span data-theme-label>Light</span>
-</button>
-
+<div class="theme-switch" role="group" aria-label="Color theme" data-theme-toggle>
+  {options.map((o) => (
+    <button
+      type="button"
+      class="theme-opt mono"
+      data-theme-choice={o.id}
+      aria-pressed="false"
+      title={`Use ${o.id} theme`}
+    >
+      {o.label}
+    </button>
+  ))}
+</div>
 <script>
-  const KEY = 'maazdb.docs.theme';
+  type ThemePref = 'dark' | 'light' | 'system';
 
-  const readTheme = (): 'dark' | 'light' => {
-    const attr = document.documentElement.getAttribute('data-theme');
-    return attr === 'light' ? 'light' : 'dark';
-  };
+  interface MaazThemeApi {
+    getPref: () => ThemePref;
+    setPref: (next: ThemePref) => void;
+  }
 
-  const updateButton = (btn: HTMLButtonElement, theme: 'dark' | 'light'): void => {
-    const label = btn.querySelector<HTMLElement>('[data-theme-label]');
-    if (!label) return;
-    if (theme === 'dark') {
-      label.textContent = 'Light';
-      btn.setAttribute('aria-label', 'Switch to light mode');
-    } else {
-      label.textContent = 'Dark';
-      btn.setAttribute('aria-label', 'Switch to dark mode');
-    }
-  };
+  interface ThemeWindow extends Window {
+    __maazdbTheme?: MaazThemeApi;
+  }
 
-  const attach = (btn: HTMLButtonElement): void => {
-    if (btn.dataset.themeBound === 'true') return;
-    btn.dataset.themeBound = 'true';
+  const isThemePref = (v: string | null): v is ThemePref =>
+    v === 'dark' || v === 'light' || v === 'system';
 
-    updateButton(btn, readTheme());
+  const getApi = (): MaazThemeApi | undefined => (window as ThemeWindow).__maazdbTheme;
 
-    btn.addEventListener('click', () => {
-      const current = readTheme();
-      const next = current === 'dark' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', next);
-      try {
-        localStorage.setItem(KEY, next);
-      } catch (err) {
-        // persistence unavailable; the current session keeps the theme
-      }
-      updateButton(btn, next);
+  const syncAll = (): void => {
+    const pref = getApi()?.getPref() ?? 'dark';
+    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-choice]');
+    buttons.forEach((btn) => {
+      const choice = btn.getAttribute('data-theme-choice');
+      const active = choice === pref;
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
   };
 
-  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
-  buttons.forEach(attach);
-</script>
+  const groups = document.querySelectorAll<HTMLElement>('[data-theme-toggle]');
+  groups.forEach((group) => {
+    if (group.dataset.themeBound === 'true') return;
+    group.dataset.themeBound = 'true';
+    const buttons = group.querySelectorAll<HTMLButtonElement>('[data-theme-choice]');
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const choice = btn.getAttribute('data-theme-choice');
+        if (isThemePref(choice)) {
+          getApi()?.setPref(choice);
+          syncAll();
+        }
+      });
+    });
+  });
 
+  window.addEventListener('maazdb:theme', syncAll);
+  syncAll();
+</script>
 <style>
-  .theme-toggle {
+  .theme-switch {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    padding: var(--s-1) var(--s-3);
-    font-family: var(--font-mono);
-    font-size: var(--fs-xs);
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--text-secondary);
-    background: transparent;
+    padding: 2px;
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    cursor: pointer;
-    transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+    background: var(--surface);
+    gap: 2px;
     flex-shrink: 0;
   }
-
-  .theme-toggle:hover {
+  .theme-opt {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    padding: 4px 8px;
+    border-radius: 3px;
+    cursor: pointer;
+    line-height: 1.2;
+    transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+  }
+  .theme-opt:hover {
     color: var(--text-primary);
-    border-color: var(--border-strong);
+  }
+  .theme-opt[aria-pressed='true'] {
+    background: var(--surface-raised);
+    color: var(--amber);
+    box-shadow: inset 0 0 0 1px var(--border-strong);
   }
 </style>

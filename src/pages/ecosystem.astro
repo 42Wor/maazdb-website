@@ -2,27 +2,36 @@
 import MarketingLayout from '../layouts/MarketingLayout.astro';
 import Section from '../components/primitives/Section.astro';
 import Eyebrow from '../components/primitives/Eyebrow.astro';
+import Badge from '../components/primitives/Badge.astro';
+import Panel from '../components/primitives/Panel.astro';
 import SdkGrid from '../components/marketing/SdkGrid.astro';
 import TerminalDemo from '../components/interactive/TerminalDemo.astro';
 import { SDKS } from '../data/sdks';
 
 const repos = [
-  { name: 'maazdb-cli', url: 'https://github.com/42Wor/maazdb-cli', role: 'Standalone CLI · Embedded Protocol v2.1 · TUI monitor' },
-  ...SDKS.map((s) => ({ name: s.packageName, url: s.repo, role: `${s.language} SDK · ${s.version}` })),
+  { name: 'maazdb-cli', url: 'https://github.com/42Wor/maazdb-cli', role: 'Standalone CLI · Embedded Protocol v2.1 · TUI monitor', version: 'v13.6.0' },
+  ...SDKS.map((s) => ({ name: s.packageName, url: s.repo, role: `${s.language} SDK · Protocol v2.1`, version: s.version })),
 ];
 ---
-
 <MarketingLayout
   title="Ecosystem"
   description="The MaazDB ecosystem: four official public SDKs and the standalone CLI."
 >
   <Section>
-    <Eyebrow>Ecosystem</Eyebrow>
-    <h1 class="h2">Four SDKs. One CLI. One wire protocol.</h1>
-    <p class="body lede-block">
-      MaazDB ships prebuilt database server binaries alongside four first-party SDKs and a standalone CLI,
-      all speaking Protocol v2.1 over TLS 1.3. No REST wrappers, no HTTP gateway — clients talk to the server directly.
-    </p>
+    <div class="eco-hero">
+      <Eyebrow>Ecosystem</Eyebrow>
+      <h1 class="eco-title">Four SDKs. One CLI. One wire protocol.</h1>
+      <p class="body lede-block">
+        MaazDB ships prebuilt database server binaries alongside four first-party SDKs and a standalone CLI,
+        all speaking Protocol v2.1 over TLS 1.3. No REST wrappers, no HTTP gateway — clients talk to the server directly.
+      </p>
+      <div class="eco-badges">
+        <Badge tone="amber">Protocol v2.1</Badge>
+        <Badge tone="default">TLS 1.3 · rustls</Badge>
+        <Badge tone="default">4 Official SDKs (2.0.0)</Badge>
+        <Badge tone="default">maazdb-cli (v13.6.0)</Badge>
+      </div>
+    </div>
   </Section>
 
   <Section tone="raised">
@@ -50,7 +59,10 @@ const repos = [
           <a class="repo-link" href={r.url} rel="noopener">
             <span class="repo-name mono">{r.name}</span>
             <span class="repo-role">{r.role}</span>
-            <span class="repo-arrow mono" aria-hidden="true">↗</span>
+            <span class="repo-right">
+              <Badge tone="muted">{r.version}</Badge>
+              <span class="repo-arrow mono" aria-hidden="true">↗</span>
+            </span>
           </a>
         </li>
       ))}
@@ -62,9 +74,9 @@ const repos = [
       <Eyebrow>CLI</Eyebrow>
       <h2 class="h2">maazdb-cli</h2>
     </div>
-    <div class="grid-2">
-      <div class="stack">
-        <h3 class="h3">Non-interactive</h3>
+    <div class="grid-2 cli-grid">
+      <Panel class="cli-card">
+        <h3 class="h3 cli-card-title">Non-interactive</h3>
         <ul class="tech-list">
           <li><code>-h</code>, <code>--help</code> — print CLI help and examples.</li>
           <li><code>-c</code>, <code>--config</code> — interactive connection setup wizard.</li>
@@ -73,9 +85,9 @@ const repos = [
           <li><code>-f</code>, <code>--format</code> — <code>table</code>, <code>json</code>, <code>csv</code>, or <code>tsv</code>.</li>
           <li>Positional argument — a SQL file to execute directly.</li>
         </ul>
-      </div>
-      <div class="stack">
-        <h3 class="h3">Interactive REPL</h3>
+      </Panel>
+      <Panel class="cli-card">
+        <h3 class="h3 cli-card-title">Interactive REPL</h3>
         <ul class="tech-list">
           <li><code>\l</code> — list tables in active database.</li>
           <li><code>\d &lt;table&gt;</code> — describe table schema.</li>
@@ -83,31 +95,45 @@ const repos = [
           <li><code>\format &lt;type&gt;</code> — change output format in-session.</li>
           <li><code>S &rsquo;file.sql&rsquo;;</code> — source a SQL file from the REPL.</li>
         </ul>
-      </div>
+      </Panel>
     </div>
-
     <div class="terminal-block">
-      <h3 class="h3 terminal-title">A short session</h3>
+      <h3 class="h3 terminal-title">Session transcript</h3>
       <TerminalDemo />
     </div>
   </Section>
 </MarketingLayout>
-
 <style>
+  .eco-hero {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+  }
+  .eco-title {
+    font-size: var(--fs-3xl);
+    line-height: var(--lh-tight);
+    letter-spacing: var(--tracking-tight);
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0;
+    max-width: 22ch;
+  }
   .lede-block {
-    margin-top: var(--s-4);
     max-width: 65ch;
   }
-
+  .eco-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    padding-top: var(--s-2);
+  }
   .section-head {
     margin-bottom: var(--s-8);
   }
-
   .section-sub {
     margin-top: var(--s-3);
     max-width: 65ch;
   }
-
   .section-sub code {
     background: var(--surface-raised);
     padding: 1px 5px;
@@ -116,13 +142,24 @@ const repos = [
     font-size: 0.85em;
     color: var(--text-primary);
   }
-
   .inline-link {
-    color: var(--amber);
+    color: var(--link);
     text-decoration: underline;
     text-underline-offset: 2px;
   }
-
+  .cli-grid {
+    align-items: stretch;
+  }
+  .cli-card {
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+  }
+  .cli-card-title {
+    padding-bottom: var(--s-3);
+    border-bottom: 1px solid var(--border);
+  }
   .terminal-block {
     margin-top: var(--s-10);
   }
@@ -135,22 +172,22 @@ const repos = [
     margin: 0;
     border-top: 1px solid var(--border);
   }
-
   .repo-row {
     border-bottom: 1px solid var(--border);
   }
-
   .repo-link {
     display: grid;
     grid-template-columns: 1fr auto;
     grid-template-areas:
-      'name arrow'
+      'name right'
       'role role';
     gap: var(--s-1) var(--s-3);
-    padding: var(--s-4) 0;
-    transition: color var(--dur-fast) var(--ease);
+    padding: var(--s-4) var(--s-2);
+    transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
   }
-
+  .repo-link:hover {
+    background: var(--surface);
+  }
   .repo-name {
     grid-area: name;
     font-family: var(--font-mono);
@@ -158,31 +195,32 @@ const repos = [
     color: var(--text-primary);
     word-break: break-all;
   }
-
   .repo-role {
     grid-area: role;
     font-size: var(--fs-sm);
     color: var(--text-muted);
   }
-
+  .repo-right {
+    grid-area: right;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-3);
+  }
   .repo-arrow {
-    grid-area: arrow;
     color: var(--text-muted);
     font-size: var(--fs-md);
   }
-
   .repo-link:hover .repo-name,
   .repo-link:hover .repo-arrow {
-    color: var(--dragon-red);
+    color: var(--link);
   }
-
   @media (min-width: 768px) {
     .repo-link {
-      grid-template-columns: 1fr 1fr auto;
-      grid-template-areas: 'name role arrow';
+      grid-template-columns: 1fr 1.2fr auto;
+      grid-template-areas: 'name role right';
       align-items: center;
       gap: var(--s-4);
-      padding: var(--s-5) 0;
+      padding: var(--s-4) var(--s-3);
     }
   }
 </style>

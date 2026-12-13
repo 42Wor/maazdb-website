@@ -85,12 +85,13 @@
   color: var(--text-primary);
   text-decoration: underline;
   text-underline-offset: 3px;
-  text-decoration-color: var(--dragon-red);
-  transition: color var(--dur-fast) var(--ease);
+  text-decoration-color: color-mix(in srgb, var(--link) 60%, transparent);
+  transition: color var(--dur-fast) var(--ease), text-decoration-color var(--dur-fast) var(--ease);
 }
 
 .prose a:hover {
-  color: var(--dragon-red);
+  color: var(--link);
+  text-decoration-color: var(--link);
 }
 
 .prose strong {
