@@ -1,46 +1,26 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 
-export const prerender = true;
-
-interface SearchDoc {
-  slug: string;
-  title: string;
-  description: string;
-  headings: string[];
-  body: string;
-}
-
-const stripMarkdown = (md: string): string =>
-  md
-    .replace(/```[\s\S]*?```/g, ' ')
-    .replace(/`([^`]+)`/g, '$1')
-    .replace(/^#{1,6}\s+/gm, '')
-    .replace(/\*\*(.+?)\*\*/g, '$1')
-    .replace(/\*(.+?)\*/g, '$1')
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-    .replace(/\s+/g, ' ')
-    .trim();
-
 export const GET: APIRoute = async () => {
-  const docs = await getCollection('docs');
-  const sorted = [...docs].sort((a, b) => a.data.order - b.data.order);
+  const docs = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.order);
 
-  const index: SearchDoc[] = sorted.map((d) => {
-    const rawBody = typeof d.body === 'string' ? d.body : '';
-    const headings = Array.from(rawBody.matchAll(/^(#{2,3})\s+(.+)$/gm))
-      .map((m) => m[2].trim())
-      .filter((h) => h.length > 0);
+  const items = docs.map((doc) => {
+    const headingMatches = (doc.body ?? '').match(/^#{2,3}\s+.+$/gm) ?? [];
+    const headings = headingMatches
+      .map((h) => h.replace(/^#{2,3}\s+/, '').trim())
+      .join(' · ');
+
     return {
-      slug: d.id,
-      title: d.data.title,
-      description: d.data.description,
+      id: doc.id,
+      title: doc.data.title,
+      description: doc.data.description,
+      section: doc.data.section,
+      href: `/docs/${doc.id}/`,
       headings,
-      body: stripMarkdown(rawBody),
     };
   });
 
-  return new Response(JSON.stringify(index), {
+  return new Response(JSON.stringify(items), {
     headers: { 'Content-Type': 'application/json; charset=utf-8' },
   });
 };

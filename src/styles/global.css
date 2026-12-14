@@ -1,0 +1,201 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-elevated: #f1f5f9;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --text-subtle: #64748b;
+  --red: #dc2626;
+  --red-hover: #b91c1c;
+  --red-soft: rgba(220, 38, 38, 0.08);
+  --blue: #2563eb;
+  --blue-soft: rgba(37, 99, 235, 0.08);
+  --code-bg: #f1f5f9;
+  color-scheme: light;
+}
+
+:root.dark {
+  --bg: #090b10;
+  --surface: #10141d;
+  --surface-elevated: #161c28;
+  --border: #202736;
+  --border-strong: #303a4f;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --text-subtle: #64748b;
+  --red: #dc352e;
+  --red-hover: #eb4b44;
+  --red-soft: rgba(220, 53, 46, 0.13);
+  --blue: #3b82f6;
+  --blue-soft: rgba(59, 130, 246, 0.12);
+  --code-bg: #0d111a;
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    background-color: var(--bg);
+    color: var(--text);
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: var(--red-soft);
+    color: var(--red);
+  }
+
+  code, pre, kbd {
+    font-family: var(--font-mono);
+  }
+}
+
+/* Conveyor belt marquee for FeatureBelt */
+@keyframes belt-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.belt-track {
+  display: flex;
+  width: max-content;
+  animation: belt-scroll 42s linear infinite;
+}
+
+.belt-wrapper:hover .belt-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .belt-track {
+    animation: none;
+    flex-wrap: wrap;
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+.belt-mask {
+  mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+}
+
+/* Shiki dual theme support */
+.astro-code {
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 1.125rem 1.25rem;
+  overflow-x: auto;
+  max-width: 100%;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  background-color: var(--code-bg) !important;
+}
+
+.dark .astro-code,
+.dark .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: transparent !important;
+}
+
+.dark .astro-code {
+  background-color: var(--code-bg) !important;
+}
+
+/* Docs prose readability */
+.docs-prose {
+  --tw-prose-body: var(--text-muted);
+  --tw-prose-headings: var(--text);
+  --tw-prose-links: var(--red);
+  --tw-prose-bold: var(--text);
+  --tw-prose-code: var(--text);
+  --tw-prose-quotes: var(--text-muted);
+  --tw-prose-quote-borders: var(--red);
+  --tw-prose-hr: var(--border);
+  --tw-prose-th-borders: var(--border-strong);
+  --tw-prose-td-borders: var(--border);
+  max-width: 100%;
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.docs-prose :where(h2, h3, h4) {
+  scroll-margin-top: 3rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.docs-prose :where(code):not(:where(pre code)) {
+  background-color: var(--surface-elevated);
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  padding: 0.125rem 0.375rem;
+  font-size: 0.86em;
+  font-weight: 500;
+}
+
+.docs-prose :where(code):not(:where(pre code))::before,
+.docs-prose :where(code):not(:where(pre code))::after {
+  content: none;
+}
+
+.docs-prose table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.925rem;
+}
+
+.docs-prose thead th {
+  background-color: var(--surface-elevated);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  padding: 0.7rem 0.9rem;
+}
+
+.docs-prose tbody td {
+  padding: 0.7rem 0.9rem;
+}
+
+.docs-prose blockquote {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--red);
+  border-radius: 0.5rem;
+  padding: 0.85rem 1.1rem;
+  font-style: normal;
+}
+
+.docs-prose blockquote p {
+  margin: 0;
+}

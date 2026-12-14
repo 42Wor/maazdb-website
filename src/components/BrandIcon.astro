@@ -1,0 +1,61 @@
+---
+import {
+  siGithub,
+  siX,
+  siInstagram,
+  siRust,
+  siPython,
+  siGo,
+  siNodedotjs,
+} from 'simple-icons';
+import { Globe, Compass, Terminal, Mail } from '@lucide/astro';
+
+export type BrandIconName =
+  | 'github'
+  | 'x'
+  | 'instagram'
+  | 'huggingface'
+  | 'portfolio'
+  | 'portal'
+  | 'mail'
+  | 'cli'
+  | 'rust'
+  | 'python'
+  | 'go'
+  | 'node';
+
+interface Props {
+  name: BrandIconName;
+  class?: string;
+}
+
+const { name, class: className = 'h-4 w-4 shrink-0' } = Astro.props;
+
+const simpleMap = {
+  github: siGithub,
+  x: siX,
+  instagram: siInstagram,
+  rust: siRust,
+  python: siPython,
+  go: siGo,
+  node: siNodedotjs,
+} as const;
+
+const simple = name in simpleMap ? simpleMap[name as keyof typeof simpleMap] : null;
+---
+
+{simple ? (
+  <svg viewBox="0 0 24 24" fill="currentColor" class={className} aria-hidden="true">
+    <path d={simple.path} />
+  </svg>
+) : name === 'huggingface' ? (
+  <img src="/images/hf-logo.svg" alt="" class={className} width="16" height="16" loading="lazy" />
+) : name === 'portfolio' ? (
+  <Globe class={className} aria-hidden="true" />
+) : name === 'portal' ? (
+  <Compass class={className} aria-hidden="true" />
+) : name === 'mail' ? (
+  <Mail class={className} aria-hidden="true" />
+) : (
+  <Terminal class={className} aria-hidden="true" />
+)}

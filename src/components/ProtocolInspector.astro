@@ -1,0 +1,136 @@
+---
+import { PROTOCOL, FRAME_FIELDS, FLAGS, PTYPES, HANDSHAKE } from '@data/maazdb';
+---
+
+<div class="space-y-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8">
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-5">
+    <div>
+      <span class="font-mono text-xs font-medium text-[var(--blue)]">
+        Binary Wire Protocol v{PROTOCOL.version}
+      </span>
+      <h3 class="mt-1 text-2xl font-semibold text-[var(--text)]">8-Byte Big-Endian Frame &amp; Auth Handshake</h3>
+    </div>
+    <div class="flex flex-wrap gap-2 font-mono text-xs">
+      <span class="rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-[var(--text-muted)]">
+        {PROTOCOL.transport}
+      </span>
+      <span class="rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-[var(--text)]">
+        Max {PROTOCOL.maxPayloadLabel}
+      </span>
+    </div>
+  </div>
+
+  <div>
+    <div class="mb-2.5 flex items-center justify-between text-sm text-[var(--text-muted)]">
+      <span>Select a header field to inspect its byte layout:</span>
+      <span class="font-mono text-xs">8 B Header + Payload</span>
+    </div>
+
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-12">
+      {FRAME_FIELDS.map((f, idx) => {
+        const span = f.id === 'ptype' ? 'sm:col-span-2' : f.id === 'flags' ? 'sm:col-span-2' : f.id === 'req_id' ? 'sm:col-span-3' : 'sm:col-span-5';
+        return (
+          <button
+            type="button"
+            data-frame-btn={f.id}
+            class:list={[
+              'frame-btn cursor-pointer rounded-xl border p-4 text-left transition-all',
+              span,
+              idx === 0
+                ? 'border-[var(--red)] bg-[var(--red-soft)]'
+                : 'border-[var(--border)] bg-[var(--bg)] hover:border-[var(--border-strong)]',
+            ]}
+          >
+            <div class="flex items-center justify-between font-mono text-xs text-[var(--text-subtle)]">
+              <span>@{f.offset}</span>
+              <span>{f.size}</span>
+            </div>
+            <div class="mt-1.5 font-mono text-base font-semibold text-[var(--text)]">{f.name}</div>
+            <div class="font-mono text-xs text-[var(--text-muted)]">{f.type} · {f.endian}</div>
+          </button>
+        );
+      })}
+    </div>
+
+    <div class="mt-4 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-5">
+      {FRAME_FIELDS.map((f, idx) => (
+        <div data-frame-detail={f.id} class:list={['frame-detail', idx !== 0 && 'hidden']}>
+          <div class="flex flex-wrap items-center gap-2 font-mono text-sm">
+            <span class="font-semibold text-[var(--red)]">{f.name}</span>
+            <span class="text-xs text-[var(--text-subtle)]">offset {f.offset} · {f.size} ({f.type} {f.endian})</span>
+          </div>
+          <p class="mt-1.5 text-[15px] text-[var(--text-muted)]">{f.description}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="grid gap-5 lg:grid-cols-2">
+    <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-5">
+      <h4 class="text-sm font-semibold text-[var(--text)]">3-Step Challenge Handshake</h4>
+      <div class="mt-3.5 space-y-3">
+        {HANDSHAKE.map((h) => (
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+            <div class="flex items-center justify-between font-mono text-xs">
+              <span class="font-semibold text-[var(--red)]">{h.step}. {h.opcode}</span>
+              <span class="rounded bg-[var(--blue-soft)] px-2 py-0.5 text-[var(--blue)]">{h.dir}</span>
+            </div>
+            <p class="mt-1.5 text-sm text-[var(--text-muted)]">{h.detail}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-5">
+      <h4 class="text-sm font-semibold text-[var(--text)]">Packet Opcodes &amp; Flags</h4>
+      <div class="mt-3.5 overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead>
+            <tr class="border-b border-[var(--border)] font-mono text-xs text-[var(--text-subtle)]">
+              <th class="pb-2.5 pr-3">Hex</th>
+              <th class="pb-2.5 pr-3">Name</th>
+              <th class="pb-2.5">Purpose</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--border)]/60">
+            {PTYPES.map((p) => (
+              <tr>
+                <td class="py-2 pr-3 font-mono text-xs text-[var(--red)]">{p.hex}</td>
+                <td class="py-2 pr-3 font-mono text-xs text-[var(--text)]">{p.name}</td>
+                <td class="py-2 text-sm text-[var(--text-muted)]">{p.description}</td>
+              </tr>
+            ))}
+            {FLAGS.map((fl) => (
+              <tr>
+                <td class="py-2 pr-3 font-mono text-xs text-[var(--blue)]">{fl.hex}</td>
+                <td class="py-2 pr-3 font-mono text-xs text-[var(--text)]">{fl.name}</td>
+                <td class="py-2 text-sm text-[var(--text-muted)]">{fl.description}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const frameBtns = document.querySelectorAll<HTMLButtonElement>('[data-frame-btn]');
+  const frameDetails = document.querySelectorAll<HTMLElement>('[data-frame-detail]');
+
+  frameBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.frameBtn;
+      frameBtns.forEach((b) => {
+        const active = b.dataset.frameBtn === id;
+        b.classList.toggle('border-[var(--red)]', active);
+        b.classList.toggle('bg-[var(--red-soft)]', active);
+        b.classList.toggle('border-[var(--border)]', !active);
+        b.classList.toggle('bg-[var(--bg)]', !active);
+      });
+      frameDetails.forEach((d) => {
+        d.classList.toggle('hidden', d.dataset.frameDetail !== id);
+      });
+    });
+  });
+</script>

@@ -1,253 +1,55 @@
 ---
-import MarketingLayout from '../layouts/MarketingLayout.astro';
-import Eyebrow from '../components/primitives/Eyebrow.astro';
-import Badge from '../components/primitives/Badge.astro';
-import Button from '../components/primitives/Button.astro';
-import { SITE } from '../data/site';
-
-const quickRoutes = [
-  { href: '/', label: 'Home', desc: 'Overview, architecture, and Protocol v2.1 inspector' },
-  { href: '/docs/', label: 'Documentation', desc: 'SQL, storage engine, security, and SDK guides' },
-  { href: '/ecosystem/', label: 'Ecosystem', desc: 'Rust, Python, Go, Node.js SDKs and maazdb-cli' },
-  { href: '/install/', label: 'Install', desc: 'One-line installers, release tarballs, and checksums' },
-] as const;
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { SITE } from '@data/maazdb';
+import { House, BookOpen, Download, TriangleAlert } from '@lucide/astro';
 ---
-<MarketingLayout title="404 · Page not found" noindex>
-  <section class="nf">
-    <div class="nf-inner">
-      <div class="nf-copy">
-        <div class="nf-brand">
-          <img src={SITE.icon} alt="" width="40" height="40" class="nf-mark" loading="eager" decoding="async" />
-          <Badge tone="red">HTTP 404</Badge>
+
+<BaseLayout title={`404 Not Found — ${SITE.name}`} description="The requested MaazDB route could not be found.">
+  <section class="flex min-h-[70vh] items-center justify-center px-6 py-16">
+    <div class="w-full max-w-2xl rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-7 shadow-xl sm:p-9">
+      <div class="flex items-center justify-between border-b border-[var(--border)] pb-4">
+        <div class="flex items-center gap-3">
+          <img src="/images/maazdb-logo-128.png" alt="MaazDB" width="36" height="36" class="h-9 w-9 object-contain" />
+          <span class="font-mono text-xs font-medium text-[var(--red)]">0x13 · ERR_ROUTE_NOT_FOUND</span>
         </div>
-        <Eyebrow>Route not found</Eyebrow>
-        <h1 class="nf-title">This page is not in the index.</h1>
-        <p class="nf-body">
-          The requested path does not exist in MaazDB {SITE.version}. Check the URL for a missing
-          trailing slash, or jump directly to one of the verified routes.
-        </p>
-        <div class="nf-links">
-          <Button href="/" variant="primary">Back to home</Button>
-          <Button href="/docs/" variant="ghost">Read docs</Button>
-          <Button href="/install/" variant="ghost">Install</Button>
-        </div>
+        <TriangleAlert class="h-5 w-5 text-[var(--red)]" />
       </div>
 
-      <div class="nf-diag" role="region" aria-label="Route diagnostic">
-        <div class="nf-diag-head">
-          <span class="nf-diag-title mono">maazdb-router · lookup</span>
-          <span class="nf-diag-code mono">ERR_NOT_FOUND</span>
-        </div>
-        <div class="nf-diag-body mono">
-          <div class="nf-diag-row">
-            <span class="nf-k">PATH</span>
-            <code class="nf-v" data-nf-path>/404</code>
-          </div>
-          <div class="nf-diag-row">
-            <span class="nf-k">STATUS</span>
-            <span class="nf-v nf-v-err">404 · no matching static route</span>
-          </div>
-          <div class="nf-diag-row">
-            <span class="nf-k">RELEASE</span>
-            <span class="nf-v">{SITE.version} · Protocol v2.1</span>
-          </div>
-        </div>
-        <div class="nf-routes">
-          <p class="nf-routes-label mono">Verified routes</p>
-          <ul class="nf-route-list">
-            {quickRoutes.map((r) => (
-              <li>
-                <a class="nf-route-card" href={r.href}>
-                  <span class="nf-route-top">
-                    <span class="nf-route-name mono">{r.label}</span>
-                    <span class="nf-route-path mono">{r.href}</span>
-                  </span>
-                  <span class="nf-route-desc">{r.desc}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
+      <div class="mt-6 rounded-xl border border-[var(--border)] bg-[#0b0f17] p-4 font-mono text-sm text-slate-300">
+        <div><span class="text-[#ef4444]">maazdb&gt;</span> RESOLVE ROUTE <span class="text-slate-100">{Astro.url.pathname}</span>;</div>
+        <div class="mt-2 text-rose-400">Error [404]: No matching page or documentation slug exists at this path.</div>
+      </div>
+
+      <h1 class="mt-6 text-2xl font-semibold tracking-tight text-[var(--text)] sm:text-3xl">
+        Page not found (404)
+      </h1>
+      <p class="mt-2 text-base text-[var(--text-muted)]">
+        Jump back to the homepage, browse the v13.6.0 documentation, or download the latest binaries.
+      </p>
+
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a
+          href="/"
+          class="inline-flex items-center gap-2 rounded-xl bg-[var(--red)] px-4 py-2.5 text-sm font-medium text-white hover:bg-[var(--red-hover)]"
+        >
+          <House class="h-4 w-4" />
+          <span>Home</span>
+        </a>
+        <a
+          href="/docs/"
+          class="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 py-2.5 text-sm font-medium text-[var(--text)] hover:border-[var(--red)]"
+        >
+          <BookOpen class="h-4 w-4" />
+          <span>Docs</span>
+        </a>
+        <a
+          href="/install/"
+          class="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 py-2.5 text-sm font-medium text-[var(--text)] hover:border-[var(--red)]"
+        >
+          <Download class="h-4 w-4" />
+          <span>Install {SITE.version}</span>
+        </a>
       </div>
     </div>
   </section>
-</MarketingLayout>
-<script>
-  const pathEl = document.querySelector<HTMLElement>('[data-nf-path]');
-  if (pathEl) {
-    pathEl.textContent = window.location.pathname || '/';
-  }
-</script>
-<style>
-  .nf {
-    padding-block: clamp(3rem, 8vw, 6.5rem);
-  }
-  .nf-inner {
-    width: 100%;
-    max-width: var(--container);
-    margin-inline: auto;
-    padding-inline: var(--gutter);
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--s-10);
-    align-items: center;
-  }
-  .nf-copy,
-  .nf-diag {
-    min-width: 0;
-  }
-  .nf-copy {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--s-4);
-  }
-  .nf-brand {
-    display: flex;
-    align-items: center;
-    gap: var(--s-3);
-  }
-  .nf-mark {
-    width: 40px;
-    height: 40px;
-    object-fit: contain;
-  }
-  .nf-title {
-    font-size: var(--fs-3xl);
-    line-height: var(--lh-tight);
-    letter-spacing: var(--tracking-tight);
-    font-weight: 600;
-    color: var(--text-primary);
-    margin: 0;
-    max-width: 16ch;
-  }
-  .nf-body {
-    font-size: var(--fs-base);
-    line-height: var(--lh-relaxed);
-    color: var(--text-secondary);
-    margin: 0;
-    max-width: 48ch;
-  }
-  .nf-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-3);
-    margin-top: var(--s-2);
-  }
-  .nf-diag {
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    background: var(--surface);
-    overflow: hidden;
-  }
-  .nf-diag-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s-2);
-    padding: var(--s-3) var(--s-4);
-    border-bottom: 1px solid var(--border);
-    background: var(--bg);
-  }
-  .nf-diag-title {
-    font-size: var(--fs-xs);
-    color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-wide);
-  }
-  .nf-diag-code {
-    font-size: 11px;
-    color: var(--dragon-red);
-    font-weight: 500;
-  }
-  .nf-diag-body {
-    padding: var(--s-4);
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-2);
-    border-bottom: 1px solid var(--border);
-    background: var(--bg);
-    font-size: var(--fs-xs);
-  }
-  .nf-diag-row {
-    display: grid;
-    grid-template-columns: 76px minmax(0, 1fr);
-    gap: var(--s-3);
-    align-items: baseline;
-  }
-  .nf-k {
-    color: var(--text-muted);
-    letter-spacing: 0.06em;
-  }
-  .nf-v {
-    color: var(--text-primary);
-    overflow-wrap: anywhere;
-  }
-  .nf-v-err {
-    color: var(--amber);
-  }
-  .nf-routes {
-    padding: var(--s-4);
-  }
-  .nf-routes-label {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-wide);
-    color: var(--amber);
-    margin: 0 0 var(--s-3);
-  }
-  .nf-route-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--s-2);
-  }
-  .nf-route-card {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: var(--s-3);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--bg);
-    transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
-  }
-  .nf-route-card:hover {
-    border-color: var(--amber);
-    background: var(--surface-raised);
-  }
-  .nf-route-top {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--s-2);
-  }
-  .nf-route-name {
-    font-size: var(--fs-sm);
-    font-weight: 500;
-    color: var(--text-primary);
-  }
-  .nf-route-path {
-    font-size: 11px;
-    color: var(--link);
-  }
-  .nf-route-desc {
-    font-size: var(--fs-xs);
-    color: var(--text-muted);
-    line-height: var(--lh-snug);
-  }
-  @media (min-width: 640px) {
-    .nf-route-list {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (min-width: 1024px) {
-    .nf-inner {
-      grid-template-columns: 1fr 1.15fr;
-      gap: var(--s-12);
-    }
-  }
-</style>
+</BaseLayout>
