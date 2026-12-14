@@ -1,0 +1,55 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { SITE } from '@data/maazdb';
+import { House, BookOpen, Download, TriangleAlert } from '@lucide/astro';
+---
+
+<BaseLayout title={`404 Not Found — ${SITE.name}`} description="The requested MaazDB route could not be found.">
+  <section class="flex min-h-[70vh] items-center justify-center px-6 py-16">
+    <div class="w-full max-w-2xl rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-7 shadow-xl sm:p-9">
+      <div class="flex items-center justify-between border-b border-[var(--border)] pb-4">
+        <div class="flex items-center gap-3">
+          <img src="/images/maazdb-logo-128.png" alt="MaazDB" width="36" height="36" class="h-9 w-9 object-contain" />
+          <span class="font-mono text-xs font-medium text-[var(--red)]">0x13 · ERR_ROUTE_NOT_FOUND</span>
+        </div>
+        <TriangleAlert class="h-5 w-5 text-[var(--red)]" />
+      </div>
+
+      <div class="mt-6 rounded-xl border border-[var(--border)] bg-[#0b0f17] p-4 font-mono text-sm text-slate-300">
+        <div><span class="text-[#ef4444]">maazdb&gt;</span> RESOLVE ROUTE <span class="text-slate-100">{Astro.url.pathname}</span>;</div>
+        <div class="mt-2 text-rose-400">Error [404]: No matching page or documentation slug exists at this path.</div>
+      </div>
+
+      <h1 class="mt-6 text-2xl font-semibold tracking-tight text-[var(--text)] sm:text-3xl">
+        Page not found (404)
+      </h1>
+      <p class="mt-2 text-base text-[var(--text-muted)]">
+        Jump back to the homepage, browse the v13.6.0 documentation, or download the latest binaries.
+      </p>
+
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a
+          href="/"
+          class="inline-flex items-center gap-2 rounded-xl bg-[var(--red)] px-4 py-2.5 text-sm font-medium text-white hover:bg-[var(--red-hover)]"
+        >
+          <House class="h-4 w-4" />
+          <span>Home</span>
+        </a>
+        <a
+          href="/docs/"
+          class="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 py-2.5 text-sm font-medium text-[var(--text)] hover:border-[var(--red)]"
+        >
+          <BookOpen class="h-4 w-4" />
+          <span>Docs</span>
+        </a>
+        <a
+          href="/install/"
+          class="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 py-2.5 text-sm font-medium text-[var(--text)] hover:border-[var(--red)]"
+        >
+          <Download class="h-4 w-4" />
+          <span>Install {SITE.version}</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

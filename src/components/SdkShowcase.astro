@@ -1,0 +1,133 @@
+---
+import { CLIENT_ECOSYSTEM } from '@data/maazdb';
+import BrandIcon from '@components/BrandIcon.astro';
+import { Copy, Check, ArrowUpRight, BookOpen } from '@lucide/astro';
+---
+
+<div class="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface-elevated)]/60 px-5 py-3.5 sm:px-6">
+    <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="MaazDB public client tools and SDKs">
+      {CLIENT_ECOSYSTEM.map((item, idx) => (
+        <button
+          type="button"
+          data-sdk-tab={item.id}
+          class:list={[
+            'sdk-tab inline-flex cursor-pointer items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-all',
+            idx === 0
+              ? 'bg-[var(--red)] text-white shadow-sm'
+              : 'text-[var(--text-muted)] hover:bg-[var(--surface)] hover:text-[var(--text)]',
+          ]}
+        >
+          <BrandIcon name={item.id} class="h-4 w-4" />
+          <span>{item.label}</span>
+        </button>
+      ))}
+    </div>
+
+    <span class="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-xs font-medium text-emerald-500">
+      Public CLI &amp; 2.0.0 SDKs
+    </span>
+  </div>
+
+  <div class="p-5 sm:p-7">
+    {CLIENT_ECOSYSTEM.map((item, idx) => (
+      <div data-sdk-panel={item.id} class:list={['sdk-panel space-y-4', idx !== 0 && 'hidden']}>
+        <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h3 class="font-mono text-lg font-semibold text-[var(--text)]">{item.packageName}</h3>
+            <span class="rounded border border-[var(--border)] bg-[var(--bg)] px-2.5 py-0.5 font-mono text-xs text-[var(--text-muted)]">
+              {item.version}
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 text-sm">
+            <a
+              href={item.docsHref}
+              class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 py-1.5 font-medium text-[var(--text)] transition-colors hover:border-[var(--red)] hover:text-[var(--red)]"
+            >
+              <BookOpen class="h-4 w-4" />
+              <span>Docs</span>
+            </a>
+            {item.registry && (
+              <a
+                href={item.registry.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 py-1.5 font-medium text-[var(--text-muted)] transition-colors hover:border-[var(--blue)] hover:text-[var(--text)]"
+              >
+                <span>{item.registry.label}</span>
+                <ArrowUpRight class="h-3.5 w-3.5" />
+              </a>
+            )}
+            {item.repo && (
+              <a
+                href={item.repo}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 py-1.5 font-medium text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+              >
+                <BrandIcon name="github" class="h-4 w-4" />
+                <span>GitHub</span>
+                <ArrowUpRight class="h-3.5 w-3.5" />
+              </a>
+            )}
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--code-bg)] px-4 py-3">
+          <code class="overflow-x-auto text-sm text-[var(--text)]">$ {item.install}</code>
+          <button
+            type="button"
+            data-sdk-copy={item.install}
+            class="sdk-copy-btn inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 font-mono text-xs font-medium text-[var(--text-muted)] transition-colors hover:border-[var(--red)] hover:text-[var(--text)]"
+          >
+            <Copy class="sdk-copy-icon h-3.5 w-3.5" />
+            <Check class="sdk-check-icon hidden h-3.5 w-3.5 text-emerald-500" />
+            <span>Copy</span>
+          </button>
+        </div>
+
+        <pre class="overflow-x-auto rounded-xl border border-[var(--border)] bg-[#0b0f17] p-5 font-mono text-sm leading-relaxed text-slate-200"><code>{item.code}</code></pre>
+      </div>
+    ))}
+  </div>
+</div>
+
+<script>
+  const sdkTabs = document.querySelectorAll<HTMLButtonElement>('[data-sdk-tab]');
+  const sdkPanels = document.querySelectorAll<HTMLElement>('[data-sdk-panel]');
+
+  sdkTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const id = tab.dataset.sdkTab;
+      sdkTabs.forEach((t) => {
+        const active = t.dataset.sdkTab === id;
+        t.classList.toggle('bg-[var(--red)]', active);
+        t.classList.toggle('text-white', active);
+        t.classList.toggle('shadow-sm', active);
+        t.classList.toggle('text-[var(--text-muted)]', !active);
+      });
+      sdkPanels.forEach((p) => {
+        p.classList.toggle('hidden', p.dataset.sdkPanel !== id);
+      });
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('.sdk-copy-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const cmd = btn.dataset.sdkCopy;
+      if (!cmd) return;
+      try {
+        await navigator.clipboard.writeText(cmd);
+        const cIcon = btn.querySelector('.sdk-copy-icon');
+        const kIcon = btn.querySelector('.sdk-check-icon');
+        cIcon?.classList.add('hidden');
+        kIcon?.classList.remove('hidden');
+        setTimeout(() => {
+          cIcon?.classList.remove('hidden');
+          kIcon?.classList.add('hidden');
+        }, 1400);
+      } catch {}
+    });
+  });
+</script>
