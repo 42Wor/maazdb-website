@@ -5,7 +5,7 @@ import FeatureBelt from '@components/FeatureBelt.astro';
 import EngineFlow from '@components/EngineFlow.astro';
 import SdkShowcase from '@components/SdkShowcase.astro';
 import { SITE, PLATFORMS } from '@data/maazdb';
-import { Download, ArrowRight, Copy, Check } from '@lucide/astro';
+import { Download, ArrowRight, BookOpen, Copy, Check } from '@lucide/astro';
 
 const quickUnix = PLATFORMS[0].oneLiner.command;
 const quickWin = PLATFORMS[2].oneLiner.command;
@@ -13,48 +13,65 @@ const quickWin = PLATFORMS[2].oneLiner.command;
 
 <BaseLayout>
   <!-- Hero -->
-  <section class="py-12 sm:py-16">
+  <section class="py-20 sm:py-24 lg:py-28">
     <div class="mx-auto w-full max-w-[1560px] px-6 sm:px-10 lg:px-14">
-      <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
-        <div class="lg:col-span-6">
-          <div class="flex items-center gap-3 sm:gap-4">
-            <img
-              src="/images/maazdb-logo-256.png"
-              alt="MaazDB emblem"
-              width="68"
-              height="68"
-              class="h-14 w-14 shrink-0 object-contain sm:h-16 sm:w-16"
-            />
-            <h1 class="text-3xl font-semibold tracking-tight text-[var(--text)] sm:text-4xl md:text-5xl">
-              Maaz<span class="text-[var(--red)]">DB</span>
-            </h1>
-          </div>
+      <div data-reveal class="mx-auto flex max-w-3xl flex-col items-center text-center">
+        <img
+          src="/images/maazdb-logo-256.png"
+          alt="MaazDB dragon emblem"
+          width="96"
+          height="96"
+          class="h-16 w-16 object-contain sm:h-20 sm:w-20 md:h-24 md:w-24"
+        />
 
-          <p class="mt-6 max-w-xl text-base leading-relaxed text-[var(--text-muted)] sm:text-[17px]">
-            A proprietary Rust columnar database with append-first WAL durability and lock-free MVCC reads. Public CLI and 2.0.0 SDKs connect over TLS 1.3 Protocol v2.1.
-          </p>
+        <h1 class="mt-6 text-4xl font-semibold tracking-tight text-[var(--text)] sm:text-5xl md:text-6xl">
+          Maaz<span class="text-[var(--red)]">DB</span>
+        </h1>
 
-          <div class="mt-7 flex flex-wrap items-center gap-4">
-            <a
-              href="/install/"
-              class="inline-flex items-center gap-2 rounded-xl bg-[var(--red)] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[var(--red-hover)]"
-            >
-              <Download class="h-4 w-4" />
-              <span>Install {SITE.version}</span>
-            </a>
-            <a
-              href="/docs/"
-              class="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--red)]"
-            >
-              <span>Read the docs</span>
-              <ArrowRight class="h-4 w-4" />
-            </a>
-          </div>
+        <p class="mt-4 max-w-2xl text-base leading-relaxed text-[var(--text-muted)] sm:text-lg">
+          A proprietary Rust columnar database with append-first WAL durability and lock-free MVCC reads. Public CLI and 2.0.0 SDKs connect over TLS 1.3 Protocol v2.1.
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+          <a
+            href="/install/"
+            class="inline-flex items-center gap-2 rounded-xl bg-[var(--red)] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[var(--red-hover)]"
+          >
+            <Download class="h-4 w-4" />
+            <span>Install {SITE.version}</span>
+          </a>
+          <a
+            href="/docs/"
+            class="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-5 py-3 text-sm font-medium text-[var(--text)] transition-colors hover:border-[var(--red)] hover:text-[var(--red)]"
+          >
+            <BookOpen class="h-4 w-4" />
+            <span>Read Documentation</span>
+          </a>
+          <a
+            href="/ecosystem/"
+            class="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--red)]"
+          >
+            <span>Ecosystem</span>
+            <ArrowRight class="h-4 w-4" />
+          </a>
         </div>
+      </div>
+    </div>
+  </section>
 
-        <div class="lg:col-span-6">
-          <TerminalHero />
-        </div>
+  <!-- CLI Showcase -->
+  <section class="border-t border-[var(--border)] py-16 sm:py-20">
+    <div class="mx-auto w-full max-w-[1560px] px-6 sm:px-10 lg:px-14">
+      <div data-reveal class="mx-auto max-w-2xl text-center">
+        <h2 class="text-2xl font-semibold tracking-tight text-[var(--text)] sm:text-3xl">
+          maazdb-cli
+        </h2>
+        <p class="mt-3 text-base leading-relaxed text-[var(--text-muted)]">
+          Interactive SQL REPL, batch JSON and CSV output, and a live TUI telemetry monitor — one TLS 1.3 client for every MaazDB release.
+        </p>
+      </div>
+      <div class="mx-auto mt-10 max-w-5xl">
+        <TerminalHero />
       </div>
     </div>
   </section>
