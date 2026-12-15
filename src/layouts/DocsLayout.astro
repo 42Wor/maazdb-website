@@ -48,7 +48,7 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
     <div class="grid gap-10 lg:grid-cols-[270px_minmax(0,1fr)] xl:grid-cols-[270px_minmax(0,1fr)_240px]">
       <aside id="docs-sidebar" class="hidden lg:block">
-        <div class="sticky top-8 space-y-6">
+        <div class="sticky top-24 space-y-6">
           <div id="search" class="relative">
             <label for="docs-search-input" class="sr-only">Search documentation</label>
             <div class="relative flex items-center">
@@ -150,7 +150,7 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
       {tocHeadings.length > 0 && (
         <aside class="hidden xl:block">
-          <div class="sticky top-8">
+          <div class="sticky top-24">
             <h2 class="mb-3 text-xs font-semibold uppercase tracking-wider text-[var(--text-subtle)]">
               On this page
             </h2>

@@ -23,7 +23,7 @@ const features = [
       {features.map((f) => {
         const Icon = f.Icon;
         return (
-          <article class="w-[280px] shrink-0 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-colors hover:border-[var(--red)] sm:w-[340px] lg:w-[380px]">
+          <article class="hover-lift w-[280px] shrink-0 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-colors hover:border-[var(--red)] sm:w-[340px] lg:w-[380px]">
             <div class:list={['inline-flex rounded-xl p-2.5', f.accent === 'red' ? 'bg-[var(--red-soft)] text-[var(--red)]' : 'bg-[var(--blue-soft)] text-[var(--blue)]']}>
               <Icon class="h-5 w-5" />
             </div>
@@ -36,7 +36,7 @@ const features = [
       {features.map((f) => {
         const Icon = f.Icon;
         return (
-          <article aria-hidden="true" class="w-[280px] shrink-0 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:w-[340px] lg:w-[380px]">
+          <article aria-hidden="true" class="hover-lift w-[280px] shrink-0 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:w-[340px] lg:w-[380px]">
             <div class:list={['inline-flex rounded-xl p-2.5', f.accent === 'red' ? 'bg-[var(--red-soft)] text-[var(--red)]' : 'bg-[var(--blue-soft)] text-[var(--blue)]']}>
               <Icon class="h-5 w-5" />
             </div>
