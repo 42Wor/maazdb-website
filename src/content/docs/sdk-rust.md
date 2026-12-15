@@ -3,7 +3,6 @@ title: Rust SDK
 description: Install and use maazdb-rs 2.0.0 with Tokio async multiplexing over TLS 1.3.
 section: SDKs
 order: 9
-category: procedural
 ---
 
 `maazdb-rs` `2.0.0` is the official asynchronous Rust driver for MaazDB `v13.6.0`. It implements Protocol v2.1 over TLS 1.3 (`tokio-rustls`) with `TCP_NODELAY` enabled and multiplexes concurrent queries over a single connection (`driver_id`: `maazdb-rust-driver-v1`).
@@ -14,7 +13,7 @@ category: procedural
 - `tokio` async runtime (`features = ["full"]`).
 - A running `maazdb-server` `v13.6.0` instance (default `127.0.0.1:8888`).
 
-## Procedure: Install and connect
+## Install and connect
 
 1. Add `maazdb-rs` and `tokio` to your Rust crate:
 
@@ -70,6 +69,6 @@ category: procedural
 
 `cargo run` prints the JSON table payload for `SELECT * FROM products ORDER BY id;` without `MaazDBError` failures. Each `db.query(...)` call enforces a 30-second response timeout.
 
-> **NOTE** — `maazdb-rs` `2.0.0` sends `FLAG_NONE` (`0x00`) on `query()` calls and provides `db.close()` as a compatibility no-op (the underlying connection closes when all `MaazDB` handles are dropped).
+maazdb-rs 2.0.0 sends FLAG_NONE (0x00) on query() calls; db.close() is a compatibility no-op — the connection closes when all MaazDB handles drop.
 
-> **CAUTION** — `maazdb-rs` `2.0.0` disables server certificate validation (`NoCertificateVerification`) to support auto-generated self-signed server certificates out of the box. Do not rely on default verification across untrusted networks without pinning or CA verification.
+maazdb-rs 2.0.0 disables server certificate validation for self-signed certs. Do not rely on default verification across untrusted networks — see [Security model](/docs/security/).

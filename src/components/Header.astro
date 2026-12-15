@@ -1,6 +1,6 @@
 ---
 import { SITE } from '@data/maazdb';
-import { Sun, Moon, Menu, X, Download, Search } from '@lucide/astro';
+import { Sun, Moon, Menu, X } from '@lucide/astro';
 
 interface Props {
   currentPath?: string;
@@ -49,16 +49,7 @@ const isActive = (href: string) =>
     </nav>
 
     <div class="flex items-center gap-2.5">
-      <a
-        href="/docs/#search"
-        aria-label="Search documentation"
-        class="hidden h-9.5 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 text-sm text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text)] sm:inline-flex"
-      >
-        <Search class="h-4 w-4" />
-        <span>Search docs</span>
-      </a>
-
-      <button
+<button
         type="button"
         data-theme-toggle
         aria-label="Toggle color theme"
@@ -72,7 +63,6 @@ const isActive = (href: string) =>
         href="/install/"
         class="hidden items-center gap-2 rounded-lg bg-[var(--red)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--red-hover)] sm:inline-flex"
       >
-        <Download class="h-4 w-4" />
         <span>Install</span>
       </a>
 
@@ -113,7 +103,6 @@ const isActive = (href: string) =>
         href="/install/"
         class="mt-2 inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--red)] px-4 py-2.5 text-sm font-medium text-white"
       >
-        <Download class="h-4 w-4" />
         <span>Install {SITE.version}</span>
       </a>
     </nav>

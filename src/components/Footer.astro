@@ -1,7 +1,6 @@
 ---
 import { SITE, CLIENT_ECOSYSTEM } from '@data/maazdb';
 import BrandIcon, { type BrandIconName } from '@components/BrandIcon.astro';
-import { Lock } from '@lucide/astro';
 ---
 
 <footer class="border-t border-[var(--border)] bg-[var(--surface)]">
@@ -26,17 +25,8 @@ import { Lock } from '@lucide/astro';
             <p class="text-sm text-[var(--text-subtle)]">{SITE.tagline}</p>
           </div>
         </a>
-
-        <p class="mt-4 max-w-md text-[15px] leading-relaxed text-[var(--text-muted)]">
-          Append-first WAL durability, 4 KB ChaCha20 columnar storage, lock-free MVCC snapshot isolation, and multiplexed TLS 1.3 Protocol v{SITE.protocolVersion}.
-        </p>
-
-        <div class="mt-4 inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-sm text-[var(--text-muted)]">
-          <Lock class="h-4 w-4 text-[var(--red)]" />
-          <span>Closed-source engine · Public CLI &amp; 2.0.0 SDKs</span>
-        </div>
-
-        <div class="mt-6 flex flex-wrap items-center gap-2.5">
+        <p class="mt-4 text-sm text-[var(--text-muted)]">Closed-source engine · Public CLI &amp; 2.0.0 SDKs</p>
+<div class="mt-6 flex flex-wrap items-center gap-2.5">
           <a
             href={`mailto:${SITE.email}`}
             aria-label={`Email ${SITE.email}`}

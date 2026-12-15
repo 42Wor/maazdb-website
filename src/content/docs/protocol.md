@@ -3,7 +3,6 @@ title: Wire protocol v2.1
 description: Reference for the Protocol v2.1 8-byte big-endian frame, packet types, flags, and challenge-response handshake.
 section: Architecture
 order: 8
-category: reference
 ---
 
 All MaazDB clients (`maazdb-cli` and the four official `2.0.0` SDKs) communicate with `maazdb-server` over **Protocol v2.1** on top of TLS 1.3 (`rustls` / `tokio-rustls`) with `TCP_NODELAY` enabled. There are no REST wrappers and no HTTP gateway — every client speaks the binary protocol directly.
@@ -69,4 +68,4 @@ Every message on the wire consists of an 8-byte big-endian header followed by `p
    - `password` passes `Argon2id` verification against `SystemCatalog` (`users.json`).
 5. Server replies with `0x12 AUTH_OK` (`"OK"`) or `0x13 AUTH_ERR` (`"Err: ..."`).
 
-> **NOTE** — Any `0x11` frame with fewer or more than 4 NUL-separated fields, an unrecognized `driver_id`, an invalid HMAC, or a failed Argon2id check receives `0x13 AUTH_ERR` and terminates the session.
+Malformed 0x11 frames (not exactly 4 NUL-separated fields), unrecognized driver_id values, invalid HMACs, or failed Argon2id checks receive 0x13 AUTH_ERR and close the session.

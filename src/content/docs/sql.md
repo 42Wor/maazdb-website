@@ -3,7 +3,6 @@ title: SQL reference
 description: Supported data types, DDL, DML, query syntax, and constraints in MaazDB v13.6.0.
 section: Using MaazDB
 order: 4
-category: reference
 ---
 
 MaazDB `v13.6.0` implements a focused SQL dialect executed directly by `SQLEngine` over Protocol v2.1. Statements are optionally terminated with `;` (required in interactive `maazdb-cli` sessions).
@@ -69,7 +68,7 @@ ALTER USER alice IDENTIFIED BY 'new_password';
 DROP USER bob;
 ```
 
-> **NOTE** — `username` in `CREATE USER`, `ALTER USER`, and `DROP USER` is parsed as an identifier (unquoted), whereas the password may be unquoted or single-quoted. Only `admin` can run `CREATE USER` or `DROP USER`, and the root `admin` account cannot be dropped. Non-admin users can run `ALTER USER` only for their own username.
+username is parsed as an unquoted identifier; the password may be unquoted or single-quoted. Only admin can run CREATE USER / DROP USER, and admin cannot be dropped. Non-admin users can only ALTER USER themselves.
 
 ### Backup and restore statements
 
@@ -137,4 +136,4 @@ OFFSET 0;
 | `ORDER BY` | `ORDER BY <col> [ASC \| DESC]` | Defaults to `ASC` when direction is omitted. |
 | `LIMIT` / `OFFSET` | `LIMIT <n>`, `OFFSET <n>` | Non-negative integer pagination limits. |
 
-> **NOTE** — `JOIN`, `GROUP BY`, `HAVING`, `ALTER TABLE`, `CREATE INDEX`, and explicit multi-statement `BEGIN`/`COMMIT` SQL blocks are not part of the `v13.6.0` SQL AST. Each statement executes within its own MVCC transaction (`tx_id`) and snapshot.
+JOIN, GROUP BY, HAVING, ALTER TABLE, CREATE INDEX, and explicit BEGIN/COMMIT blocks are not part of the SQL AST. Each statement runs in its own MVCC transaction (tx_id) and snapshot.

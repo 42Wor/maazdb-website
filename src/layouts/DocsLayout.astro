@@ -8,12 +8,11 @@ interface Props {
   title: string;
   description: string;
   section: string;
-  category: string;
   currentId: string;
   headings: MarkdownHeading[];
 }
 
-const { title, description, section, category, currentId, headings } = Astro.props;
+const { title, description, section, currentId, headings } = Astro.props;
 
 const sectionOrder = ['Getting started', 'Using MaazDB', 'Architecture', 'SDKs'] as const;
 
@@ -110,21 +109,18 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
             </a>
             <span class="text-[var(--text-subtle)]">/</span>
             <span class="text-[var(--blue)]">{section}</span>
-            <span class="ml-auto rounded border border-[var(--border)] bg-[var(--surface)] px-2.5 py-0.5 font-mono text-xs uppercase text-[var(--text-subtle)]">
-              {category}
-            </span>
           </div>
           <h1 class="text-3xl font-semibold tracking-tight text-[var(--text)] sm:text-4xl">{title}</h1>
           <p class="mt-2.5 text-base leading-relaxed text-[var(--text-muted)]">{description}</p>
         </div>
 
-        <div class="prose docs-prose dark:prose-invert">
+        <div class="docs-prose">
           <slot />
         </div>
 
         {(prevDoc || nextDoc) && (
-          <nav class="mt-12 grid gap-4 border-t border-[var(--border)] pt-6 sm:grid-cols-2" aria-label="Pagination">
-            {prevDoc ? (
+          <nav class:list={['mt-12 grid gap-4 border-t border-[var(--border)] pt-6', prevDoc && nextDoc ? 'sm:grid-cols-2' : '']} aria-label="Pagination">
+            {prevDoc && (
               <a
                 href={`/docs/${prevDoc.id}/`}
                 class="group flex items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 transition-colors hover:border-[var(--red)]"
@@ -135,8 +131,6 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
                   <div class="text-base font-medium text-[var(--text)]">{prevDoc.data.title}</div>
                 </div>
               </a>
-            ) : (
-              <div />
             )}
             {nextDoc && (
               <a

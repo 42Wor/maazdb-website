@@ -9,7 +9,6 @@ const docs = defineCollection({
     description: z.string(),
     section: z.enum(['Getting started', 'Using MaazDB', 'Architecture', 'SDKs']),
     order: z.number().int().nonnegative(),
-    category: z.enum(['descriptive', 'procedural', 'reference', 'mixed']),
   }),
 });
 

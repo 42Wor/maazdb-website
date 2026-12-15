@@ -3,7 +3,6 @@ title: Node.js SDK
 description: Install and use maazdb-js 2.0.0 with Promise multiplexing over TLS 1.3.
 section: SDKs
 order: 12
-category: procedural
 ---
 
 `maazdb-js` `2.0.0` is the official Node.js driver for MaazDB `v13.6.0`. It implements Protocol v2.1 over Node's `tls` module with `socket.setNoDelay(true)`, `Promise`-based multiplexing over a single socket, and automatic `FLAG_EARLY_DATA` (`0x02`) tagging on read-only queries (`driver_id`: `maazdb-nodejs-driver-v1`).
@@ -13,7 +12,7 @@ category: procedural
 - Node.js `14.0` or newer (LTS `22` recommended).
 - A running `maazdb-server` `v13.6.0` instance (default `127.0.0.1:8888`).
 
-## Procedure: Install and connect
+## Install and connect
 
 1. Install the package from npm:
 
@@ -65,4 +64,4 @@ category: procedural
 
 `node app.js` prints the JSON result payload containing both inserted rows and exits cleanly.
 
-> **CAUTION** — `maazdb-js` `2.0.0` connects with `rejectUnauthorized: false` to accept self-signed certificates generated on first server boot. Add explicit CA validation when deploying over untrusted networks.
+maazdb-js 2.0.0 connects with rejectUnauthorized: false to accept self-signed server certificates. Add CA validation when deploying over untrusted networks — see [Security model](/docs/security/).

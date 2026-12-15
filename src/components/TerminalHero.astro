@@ -1,5 +1,5 @@
 ---
-import { Terminal, ShieldCheck, Activity, Copy, Check } from '@lucide/astro';
+import { Terminal, ShieldCheck, Copy, Check } from '@lucide/astro';
 ---
 
 <div class="overflow-hidden rounded-2xl border border-[var(--border)] bg-[#0b0f17] text-slate-200 shadow-xl">
@@ -17,71 +17,48 @@ import { Terminal, ShieldCheck, Activity, Copy, Check } from '@lucide/astro';
     </div>
 
     <div class="flex items-center gap-1.5" role="tablist" aria-label="Terminal view modes">
-      <button
-        type="button"
-        data-term-tab="repl"
-        class="term-tab cursor-pointer rounded-md bg-[var(--red)] px-3 py-1 font-mono text-xs font-medium text-white transition-colors"
-      >
-        SQL REPL
-      </button>
-      <button
-        type="button"
-        data-term-tab="json"
-        class="term-tab cursor-pointer rounded-md bg-white/5 px-3 py-1 font-mono text-xs font-medium text-slate-300 transition-colors hover:bg-white/10"
-      >
-        Batch JSON
-      </button>
-      <button
-        type="button"
-        data-term-tab="monitor"
-        class="term-tab cursor-pointer rounded-md bg-white/5 px-3 py-1 font-mono text-xs font-medium text-slate-300 transition-colors hover:bg-white/10"
-      >
-        -m Monitor
-      </button>
+      <button type="button" data-term-tab="repl" class="term-tab cursor-pointer rounded-md bg-[var(--red)] px-2.5 py-1 font-mono text-[11px] font-medium text-white transition-colors sm:px-3 sm:text-xs">SQL REPL</button>
+      <button type="button" data-term-tab="json" class="term-tab cursor-pointer rounded-md bg-white/5 px-2.5 py-1 font-mono text-[11px] font-medium text-slate-300 transition-colors hover:bg-white/10 sm:px-3 sm:text-xs">Batch JSON</button>
+      <button type="button" data-term-tab="monitor" class="term-tab cursor-pointer rounded-md bg-white/5 px-2.5 py-1 font-mono text-[11px] font-medium text-slate-300 transition-colors hover:bg-white/10 sm:px-3 sm:text-xs">-m Monitor</button>
     </div>
   </div>
 
   <div class="space-y-3.5 p-5 font-mono text-[13px] leading-relaxed">
-    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3 text-xs text-slate-400">
-      <span class="inline-flex items-center gap-1.5 text-emerald-400">
-        <ShieldCheck class="h-4 w-4" />
-        Connected via TLS 1.3 (127.0.0.1:8888) · Protocol v2.1
-      </span>
-      <button
-        type="button"
-        data-copy-text="maazdb-cli"
-        class="copy-btn inline-flex cursor-pointer items-center gap-1.5 rounded border border-white/15 bg-white/5 px-2.5 py-1 text-xs text-slate-300 transition-colors hover:border-[var(--red)] hover:text-white"
-      >
-        <Copy class="copy-icon h-3.5 w-3.5" />
-        <Check class="check-icon hidden h-3.5 w-3.5 text-emerald-400" />
-        <span>maazdb-cli</span>
-      </button>
-    </div>
-
     <div data-term-panel="repl" class="term-panel space-y-3">
-      <div class="min-h-[3.5rem] rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm">
-        <span class="font-semibold text-[#ef4444]">maazdb&gt; </span>
-        <span id="hero-typed-cmd" class="text-slate-100"></span>
+      <div class="flex flex-wrap items-center gap-2 border-b border-white/10 pb-3 text-xs text-slate-400">
+        <span class="inline-flex items-center gap-1.5 text-emerald-400">
+          <ShieldCheck class="h-4 w-4" />
+          Connected via TLS 1.3 (127.0.0.1:8888) · Protocol v2.1
+        </span>
       </div>
 
-      <div id="hero-sql-output" class="overflow-x-auto rounded-xl border border-white/10 bg-[#0e1422] p-4 text-xs sm:text-[13px] text-slate-300">
-        <div class="mb-2.5 flex items-center justify-between text-xs text-slate-400">
-          <span>Query result · FLAG_EARLY_DATA (0x02) · MVCC snapshot</span>
-          <span class="text-emerald-400">OK · 3 rows</span>
+      <div class="rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap" data-prompt>
+            <span class="font-semibold text-[#ef4444]">maazdb&gt; </span>
+            <span id="hero-typed-cmd" class="text-slate-100"></span><span class="repl-cursor text-slate-400">▋</span>
+          </div>
+          <button type="button" data-copy-text="SELECT id, name, price FROM products ORDER BY id;" class="copy-btn inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded border border-white/15 bg-white/5 px-2.5 py-1 text-xs text-slate-300 transition-colors hover:border-[var(--red)] hover:text-white">
+            <Copy class="copy-icon h-3.5 w-3.5" />
+            <Check class="check-icon hidden h-3.5 w-3.5 text-emerald-400" />
+            <span>Copy</span>
+          </button>
         </div>
-        <pre class="leading-snug text-slate-200">+----+------------------+-------+
-| id | name             | price |
-+----+------------------+-------+
-| 1  | NVMe Shard Node  | 450   |
-| 2  | Edge Replica     | 120   |
-| 3  | Telemetry Router | 290   |
-+----+------------------+-------+</pre>
       </div>
+
+      <div id="hero-sql-output" class="overflow-x-auto rounded-xl border border-white/10 bg-[#0e1422] p-4 text-xs text-slate-300 sm:text-[13px]"></div>
     </div>
 
     <div data-term-panel="json" class="term-panel hidden space-y-3">
-      <div class="rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-slate-100">
-        <span class="text-[#ef4444]">$ </span>maazdb-cli -f json -s report.sql
+      <div class="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-slate-100">
+        <div class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap" data-prompt>
+          <span class="text-[#ef4444]">$ </span>maazdb-cli -f json -s report.sql
+        </div>
+        <button type="button" data-copy-text="maazdb-cli -f json -s report.sql" class="copy-btn inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded border border-white/15 bg-white/5 px-2.5 py-1 text-xs text-slate-300 transition-colors hover:border-[var(--red)] hover:text-white">
+          <Copy class="copy-icon h-3.5 w-3.5" />
+          <Check class="check-icon hidden h-3.5 w-3.5 text-emerald-400" />
+          <span>Copy</span>
+        </button>
       </div>
       <div class="overflow-x-auto rounded-xl border border-white/10 bg-[#0e1422] p-4 text-xs sm:text-[13px]">
         <pre class="text-sky-300">{`[
@@ -93,15 +70,19 @@ import { Terminal, ShieldCheck, Activity, Copy, Check } from '@lucide/astro';
     </div>
 
     <div data-term-panel="monitor" class="term-panel hidden space-y-3">
-      <div class="rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-slate-100">
-        <span class="text-[#ef4444]">$ </span>maazdb-cli -m
+      <div class="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-slate-100">
+        <div class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap" data-prompt>
+          <span class="text-[#ef4444]">$ </span>maazdb-cli -m
+        </div>
+        <button type="button" data-copy-text="maazdb-cli -m" class="copy-btn inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded border border-white/15 bg-white/5 px-2.5 py-1 text-xs text-slate-300 transition-colors hover:border-[var(--red)] hover:text-white">
+          <Copy class="copy-icon h-3.5 w-3.5" />
+          <Check class="check-icon hidden h-3.5 w-3.5 text-emerald-400" />
+          <span>Copy</span>
+        </button>
       </div>
       <div class="grid grid-cols-2 gap-3 rounded-xl border border-white/10 bg-[#0e1422] p-4 text-xs">
         <div class="rounded-lg border border-white/10 bg-black/30 p-3">
-          <div class="flex items-center justify-between text-slate-400">
-            <span>maazdb-server</span>
-            <Activity class="h-3.5 w-3.5 text-emerald-400" />
-          </div>
+          <div class="text-slate-400">maazdb-server</div>
           <div class="mt-1.5 text-sm font-semibold text-white">TLS 1.3 · :8888</div>
           <div class="mt-0.5 text-emerald-400">WAL fsync: 500 ms</div>
         </div>
@@ -126,47 +107,77 @@ import { Terminal, ShieldCheck, Activity, Copy, Check } from '@lucide/astro';
 </div>
 
 <script>
-  import Typed from 'typed.js';
-
-  const cmdEl = document.getElementById('hero-typed-cmd');
-  const outEl = document.getElementById('hero-sql-output');
-
-  const outputs = [
-    `<div class="mb-2.5 flex items-center justify-between text-xs text-slate-400"><span>Query result · FLAG_EARLY_DATA (0x02) · MVCC snapshot</span><span class="text-emerald-400">OK · 3 rows</span></div><pre class="leading-snug text-slate-200">+----+------------------+-------+
+  const queries = [
+    {
+      q: 'SELECT id, name, price FROM products ORDER BY id;',
+      o: `<div class="mb-2.5 flex items-center justify-between text-xs text-slate-400"><span>Query result · FLAG_EARLY_DATA (0x02) · MVCC snapshot</span><span class="text-emerald-400">OK · 3 rows</span></div><pre class="leading-snug text-slate-200">+----+------------------+-------+
 | id | name             | price |
 +----+------------------+-------+
 | 1  | NVMe Shard Node  | 450   |
 | 2  | Edge Replica     | 120   |
 | 3  | Telemetry Router | 290   |
 +----+------------------+-------+</pre>`,
-    `<div class="mb-2.5 flex items-center justify-between text-xs text-slate-400"><span>WAL logged (bincode) → MemTable (BTreeMap)</span><span class="text-sky-400">COMMITTED · tx_id=48</span></div><pre class="leading-snug text-slate-200">Inserted 1 row into products (auto_increment id = 4).
+    },
+    {
+      q: "INSERT INTO products (name, price) VALUES ('ChaCha20 Vault', 290);",
+      o: `<div class="mb-2.5 flex items-center justify-between text-xs text-slate-400"><span>WAL logged (bincode) → MemTable (BTreeMap)</span><span class="text-sky-400">COMMITTED · tx_id=48</span></div><pre class="leading-snug text-slate-200">Inserted 1 row into products (auto_increment id = 4).
 WAL unflushed buffer &lt; 1 MB · fsync scheduled (500 ms).</pre>`,
-    `<div class="mb-2.5 flex items-center justify-between text-xs text-slate-400"><span>Checkpoint flushed → Columnar .bin (ChaCha20)</span><span class="text-emerald-400">SNAPSHOT OK</span></div><pre class="leading-snug text-slate-200">+-----------+-------------+
+    },
+    {
+      q: 'SELECT COUNT(*) AS total_cnt, AVG(price) AS avg_price FROM products;',
+      o: `<div class="mb-2.5 flex items-center justify-between text-xs text-slate-400"><span>Checkpoint flushed → Columnar .bin (ChaCha20)</span><span class="text-emerald-400">SNAPSHOT OK</span></div><pre class="leading-snug text-slate-200">+-----------+-------------+
 | total_cnt | avg_price   |
 +-----------+-------------+
 | 4         | 287.5       |
 +-----------+-------------+</pre>`,
+    },
   ];
 
-  if (cmdEl) {
-    new Typed(cmdEl, {
-      strings: [
-        'SELECT id, name, price FROM products ORDER BY id;',
-        "INSERT INTO products (name, price) VALUES ('ChaCha20 Vault', 290);",
-        'SELECT COUNT(*) AS total_cnt, AVG(price) AS avg_price FROM products;',
-      ],
-      typeSpeed: 34,
-      backSpeed: 16,
-      backDelay: 2200,
-      loop: true,
-      showCursor: true,
-      cursorChar: '▋',
-      onStringTyped: (arrayPos: number) => {
-        if (outEl && outputs[arrayPos]) {
-          outEl.innerHTML = outputs[arrayPos];
+  const cmdEl = document.getElementById('hero-typed-cmd');
+  const outEl = document.getElementById('hero-sql-output');
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (cmdEl && outEl) {
+    if (prefersReduced) {
+      cmdEl.textContent = queries[0].q;
+      outEl.innerHTML = queries[0].o;
+    } else {
+      let qi = 0;
+      let ci = 0;
+      let mode: 'typing' | 'erasing' = 'typing';
+      const typeMs = 34;
+      const backMs = 16;
+      const holdMs = 2200;
+
+      const step = (): void => {
+        const item = queries[qi];
+        if (mode === 'typing') {
+          if (ci < item.q.length) {
+            ci++;
+            cmdEl.textContent = item.q.slice(0, ci);
+            window.setTimeout(step, typeMs);
+          } else {
+            outEl.innerHTML = item.o;
+            window.setTimeout(() => {
+              mode = 'erasing';
+              step();
+            }, holdMs);
+          }
+        } else {
+          if (ci > 0) {
+            ci--;
+            cmdEl.textContent = item.q.slice(0, ci);
+            window.setTimeout(step, backMs);
+          } else {
+            qi = (qi + 1) % queries.length;
+            mode = 'typing';
+            window.setTimeout(step, 400);
+          }
         }
-      },
-    });
+      };
+
+      step();
+    }
   }
 
   const tabs = document.querySelectorAll<HTMLButtonElement>('[data-term-tab]');
@@ -194,13 +205,13 @@ WAL unflushed buffer &lt; 1 MB · fsync scheduled (500 ms).</pre>`,
       if (!val) return;
       try {
         await navigator.clipboard.writeText(val);
-        const copyIcon = btn.querySelector('.copy-icon');
-        const checkIcon = btn.querySelector('.check-icon');
-        copyIcon?.classList.add('hidden');
-        checkIcon?.classList.remove('hidden');
-        setTimeout(() => {
-          copyIcon?.classList.remove('hidden');
-          checkIcon?.classList.add('hidden');
+        const c = btn.querySelector('.copy-icon');
+        const k = btn.querySelector('.check-icon');
+        c?.classList.add('hidden');
+        k?.classList.remove('hidden');
+        window.setTimeout(() => {
+          c?.classList.remove('hidden');
+          k?.classList.add('hidden');
         }, 1500);
       } catch {}
     });

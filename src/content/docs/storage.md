@@ -3,7 +3,6 @@ title: Storage engine
 description: WAL durability, MemTable buffering, 4 KB columnar segments, BufferPoolManager, PrimaryIndex, and MVCC snapshot isolation.
 section: Architecture
 order: 6
-category: descriptive
 ---
 
 MaazDB uses an append-first write path (Write-Ahead Log + in-memory `MemTable`) paired with checkpointed columnar `.bin` segments on disk, chunked primary-key indexing, and lock-free MVCC snapshot reads.
@@ -52,4 +51,4 @@ Flushed tables store one `.bin` file per column under `{data_dir}/{db}/{table}/{
 - `TransactionManager` issues strictly increasing `TxID` values starting at `1` (`0` reserved), tracks `active_txs`, and acquires per-row locks (`HashMap<u64, TxID>`) during mutations.
 - Queries create a `TxSnapshot` (`current_tx_id` + cloned `active_ids`) once at statement start. `TxSnapshot::is_visible` is a pure lock-free check, so concurrent reads never block writers.
 
-> **NOTE** — Deleting or updating rows sets `xmax` in place rather than compacting `.bin` column files, preserving physical `row_id` offsets for `PrimaryIndex`.
+Deletes and updates set xmax in place rather than compacting .bin files, preserving row_id offsets for PrimaryIndex.
