@@ -72,13 +72,12 @@ const ogImageUrl = new URL(SITE.ogImage, SITE.url).toString();
       import { animate, inView } from 'motion';
       const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (!prefersReduced) {
-        document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => {
-          el.style.opacity = '0';
-        });
         inView(
           '[data-reveal]',
           (entry) => {
-            animate(entry, { opacity: [0, 1], y: [10, 0] }, { duration: 0.5 });
+            entry.style.opacity = '0';
+            entry.style.transform = 'translateY(10px)';
+            animate(entry, { opacity: 1, y: 0 }, { duration: 0.5 });
           },
           { amount: 0.15 }
         );
