@@ -455,33 +455,32 @@ html {
 }
 
 :root {
-  --mtn-sky-mid: #e6eef5;
-  --mtn-sky-horizon: #dbe6ef;
-  --mtn-dragon-glow: 0.1;
-  --mtn-haze: #e8eff5;
-  --mtn-far-top: #7c8da1;
-  --mtn-far-mid: #aebecd;
-  --mtn-rock-peak: #475569;
-  --mtn-rock-mid: #64748b;
-  --mtn-rock-base: #94a3b8;
+  --mtn-sky-mid: #eaf1f7;
+  --mtn-sky-horizon: #dfe9f2;
+  --mtn-dragon-glow: 0.08;
+  --mtn-haze: #e8eff6;
+  --mtn-far-top: #94a3b8;
+  --mtn-far-mid: #cbd5e1;
+  --mtn-rock-peak: #64748b;
+  --mtn-rock-mid: #7e8fa3;
+  --mtn-rock-base: #b4c2d0;
   --mtn-snow-hi: #ffffff;
-  --mtn-snow-mid: #e2e8f0;
+  --mtn-snow-mid: #e8eff5;
   --mtn-snow-cool: #94a3b8;
-  --mtn-snow-op: 0.95;
-  --mtn-fore-top: #334155;
+  --mtn-snow-op: 0.94;
+  --mtn-fore-top: #475569;
   --mtn-fore-low: #64748b;
-  --mtn-emerald-top: #4b7764;
-  --mtn-emerald-mid: #6b9180;
-  --mtn-emerald-op: 0.48;
+  --mtn-emerald-top: #4b7361;
+  --mtn-emerald-mid: #698d7d;
+  --mtn-emerald-op: 0.42;
   --mtn-mist: #ffffff;
-  --mtn-mist-op: 0.78;
-  --hero-scrim-bg: rgba(248, 250, 252, 0.74);
+  --mtn-mist-op: 0.72;
 }
 
 :root.dark {
   --mtn-sky-mid: #0a101d;
   --mtn-sky-horizon: #111b2d;
-  --mtn-dragon-glow: 0.22;
+  --mtn-dragon-glow: 0.2;
   --mtn-haze: #131e30;
   --mtn-far-top: #253247;
   --mtn-far-mid: #1a2436;
@@ -491,15 +490,14 @@ html {
   --mtn-snow-hi: #f1f5f9;
   --mtn-snow-mid: #cbd5e1;
   --mtn-snow-cool: #475569;
-  --mtn-snow-op: 0.72;
+  --mtn-snow-op: 0.7;
   --mtn-fore-top: #111824;
   --mtn-fore-low: #0a0f18;
   --mtn-emerald-top: #0f3629;
   --mtn-emerald-mid: #082018;
-  --mtn-emerald-op: 0.78;
+  --mtn-emerald-op: 0.76;
   --mtn-mist: #1b2838;
-  --mtn-mist-op: 0.56;
-  --hero-scrim-bg: rgba(9, 11, 16, 0.54);
+  --mtn-mist-op: 0.54;
 }
 
 body {
@@ -561,9 +559,6 @@ body.page-landing > :not(.mountain-bg) {
 
 .hero-scrim {
   position: relative;
-  padding: 1rem 1.5rem 1.25rem;
-  border-radius: 1.75rem;
-  background: radial-gradient(ellipse 84% 76% at 50% 54%, var(--hero-scrim-bg) 0%, transparent 80%);
 }
 
 .hero-snow {
