@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 118" width="512" height="560">
+  <defs>
+    <linearGradient id="dragon-body" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#dc2626" />
+      <stop offset="48%" stop-color="#991b1b" />
+      <stop offset="100%" stop-color="#450a0a" />
+    </linearGradient>
+  </defs>
+  <g id="dragon-guardian">
+    <path
+      d="M36,78
+         C29,72 22,63 14,56
+         C10,52 7,47 10,43
+         C12,40 16,42 18,44
+         C16,39 17,34 21,34
+         C24,34 27,38 29,43
+         C33,48 36,54 39,59
+         C40,46 43,31 53,18
+         C60,9 70,3 78,2
+         C72,11 67,19 65,27
+         C71,20 79,15 86,15
+         C79,23 73,31 70,38
+         C76,34 83,31 89,32
+         C79,40 71,48 66,57
+         C64,61 61,66 57,70
+         C63,75 69,80 74,87
+         C81,96 89,104 99,110
+         C92,111 85,109 79,105
+         C73,100 66,92 59,86
+         C55,82 51,83 48,87
+         L46,93 L40,93 L42,84
+         C39,84 36,83 34,82
+         L30,90 L25,89 L29,80
+         Z"
+      fill="url(#dragon-body)"
+    />
+    <path
+      d="M11,44 C15,41 24,42 35,55 M53,18 C61,9 70,4 78,2 M66,57 C74,73 84,96 98,109"
+      fill="none"
+      stroke="#f87171"
+      stroke-width="1.35"
+      stroke-linecap="round"
+      opacity="0.65"
+    />
+  </g>
+</svg>
