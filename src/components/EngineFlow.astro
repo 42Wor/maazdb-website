@@ -81,7 +81,7 @@ import BrandIcon from '@components/BrandIcon.astro';
     </div>
 
     <!-- Simulator Canvas -->
-    <div class="mt-8 rounded-2xl border border-[var(--border)] bg-[var(--surface)]/90 p-4 shadow-lg backdrop-blur-md sm:p-7">
+    <div class="mt-8 rounded-md border border-[var(--border)] bg-[var(--surface)]/82 p-4 backdrop-blur-md sm:p-6">
       <!-- Lane & Marker Legend -->
       <div class="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3 font-mono text-[11px] text-[var(--text-subtle)]">
         <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5">
@@ -117,7 +117,7 @@ import BrandIcon from '@components/BrandIcon.astro';
           </defs>
         </svg>
 
-        <!-- Multi-Client Staggered Packets: circles = Request, rotated hollow diamonds = Response -->
+        <!-- Multi-Client Staggered Packets + Continuous Async Background Packet -->
         <div id="pkt-m-select-req" class="flow-packet flow-packet--req flow-packet--select" aria-hidden="true"></div>
         <div id="pkt-m-select-res" class="flow-packet flow-packet--res flow-packet--select flow-packet--delay-b" aria-hidden="true"></div>
         <div id="pkt-m-insert-req" class="flow-packet flow-packet--req flow-packet--insert flow-packet--delay-c" aria-hidden="true"></div>
@@ -133,32 +133,30 @@ import BrandIcon from '@components/BrandIcon.astro';
         <div class="relative z-10 grid grid-cols-1 gap-6 md:grid-cols-12 md:items-center md:gap-8 lg:gap-10">
           <!-- Region A: Client Ingress & TLS -->
           <div class="flex flex-col gap-6 md:col-span-4 lg:col-span-3">
-            <button type="button" data-node-id="clients" aria-expanded="false" class="flow-node flow-shape--clients w-full cursor-pointer rounded-xl border border-[var(--border-strong)] bg-[var(--surface-elevated)] p-3.5 text-left">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-semibold uppercase tracking-wider text-[var(--text-subtle)]">Clients</span>
-                <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+            <button type="button" data-node-id="clients" aria-expanded="false" class="flow-node flow-shape--clients w-full cursor-pointer border border-[var(--border-strong)] bg-[var(--bg)]/90 px-4 py-3 text-left">
+              <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+                <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-subtle)]">Clients</span>
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
               </div>
-              <div class="mt-2.5 space-y-1.5 font-mono text-[11px] text-[var(--text)]">
-                <div class="flex items-center gap-2 rounded border border-[var(--border)] bg-[var(--bg)]/80 px-2.5 py-1">
+              <div class="divide-y divide-[var(--border)] font-mono text-[11px] text-[var(--text)]">
+                <div class="flex items-center gap-2 py-1.5">
                   <Terminal class="h-3.5 w-3.5 text-[#ef4444]" />
                   <span>maazdb-cli</span>
                 </div>
-                <div class="flex items-center gap-2 rounded border border-[var(--border)] bg-[var(--bg)]/80 px-2.5 py-1">
+                <div class="flex items-center gap-2 py-1.5">
                   <BrandIcon name="rust" class="h-3.5 w-3.5" />
                   <span>maazdb-rs · Go</span>
                 </div>
-                <div class="flex items-center gap-2 rounded border border-[var(--border)] bg-[var(--bg)]/80 px-2.5 py-1">
+                <div class="flex items-center gap-2 pt-1.5">
                   <BrandIcon name="python" class="h-3.5 w-3.5" />
                   <span>maazdb-py · JS</span>
                 </div>
               </div>
             </button>
 
-            <button type="button" data-node-id="tls" aria-expanded="false" class="flow-node flow-shape--prism w-full cursor-pointer border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-4 py-3.5 text-left">
+            <button type="button" data-node-id="tls" aria-expanded="false" class="flow-node flow-shape--prism w-full cursor-pointer border border-[var(--border-strong)] bg-[var(--bg)]/90 px-4 py-3 text-left">
               <div class="flex items-center gap-3">
-                <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg)] text-[var(--blue)]">
-                  <Shield class="h-4 w-4" />
-                </span>
+                <Shield class="h-4 w-4 shrink-0 text-[var(--blue)]" />
                 <div class="min-w-0">
                   <div class="text-sm font-semibold text-[var(--text)]">TLS 1.3 · v2.1</div>
                   <div class="truncate font-mono text-[11px] text-[var(--text-subtle)]">8B frame · 16-mux · 0x20/0x02/0x03</div>
@@ -169,28 +167,24 @@ import BrandIcon from '@components/BrandIcon.astro';
 
           <!-- Central Anchor: SQLEngine (3D Cube) -->
           <div class="flex flex-col justify-center md:col-span-4 lg:col-span-4">
-            <button type="button" data-node-id="engine" aria-expanded="false" class="flow-node flow-shape--cube w-full cursor-pointer rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-elevated)] p-5 text-left">
+            <button type="button" data-node-id="engine" aria-expanded="false" class="flow-node flow-shape--cube w-full cursor-pointer border border-[var(--border-strong)] bg-[var(--bg)]/95 px-5 py-5 text-left">
               <div class="flex items-center justify-between gap-2">
-                <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg)] text-[var(--red)]">
-                  <Cpu class="h-4 w-4" />
-                </span>
-                <span class="rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-subtle)]">Central Engine</span>
+                <div class="flex items-center gap-2.5">
+                  <Cpu class="h-4 w-4 shrink-0 text-[var(--red)]" />
+                  <span class="text-base font-semibold text-[var(--text)]">SQLEngine</span>
+                </div>
+                <span class="font-mono text-[10px] uppercase tracking-wider text-[var(--text-subtle)]">Core</span>
               </div>
-              <div class="mt-4">
-                <div class="text-base font-semibold text-[var(--text)]">SQLEngine</div>
-                <div class="mt-1 font-mono text-xs text-[var(--text-muted)]">TxManager · TxID · row_locks</div>
-              </div>
+              <div class="mt-2 font-mono text-xs text-[var(--text-muted)]">TxManager · TxID · row_locks</div>
             </button>
           </div>
 
           <!-- Region B & C: Hot Memory/Index + WAL -->
           <div class="flex flex-col gap-6 md:col-span-4 lg:col-span-5">
             <div class="grid gap-5 sm:grid-cols-2">
-              <button type="button" data-node-id="memtable" aria-expanded="false" class="flow-node flow-shape--slab w-full cursor-pointer rounded-xl border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-4 py-3.5 text-left">
+              <button type="button" data-node-id="memtable" aria-expanded="false" class="flow-node flow-shape--slab w-full cursor-pointer border border-[var(--border-strong)] bg-[var(--bg)]/90 px-4 py-3 text-left">
                 <div class="flex items-center gap-2.5">
-                  <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg)] text-emerald-500">
-                    <Layers class="h-4 w-4" />
-                  </span>
+                  <Layers class="h-4 w-4 shrink-0 text-emerald-500" />
                   <div class="min-w-0">
                     <div class="text-sm font-semibold text-[var(--text)]">MemTable</div>
                     <div class="truncate font-mono text-[11px] text-[var(--text-subtle)]">BTreeMap · xmin/xmax</div>
@@ -198,10 +192,10 @@ import BrandIcon from '@components/BrandIcon.astro';
                 </div>
               </button>
 
-              <button type="button" data-node-id="index" aria-expanded="false" class="flow-node flow-shape--index w-full cursor-pointer rounded-xl border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-4 py-3.5 text-left">
-                <div class="flex items-center gap-2.5">
-                  <span class="flow-shape--diamond inline-flex h-7 w-7 shrink-0 items-center justify-center border border-amber-500/40 bg-amber-500/10 text-amber-500">
-                    <KeyRound class="h-3.5 w-3.5 -rotate-45" />
+              <button type="button" data-node-id="index" aria-expanded="false" class="flow-node flow-shape--index w-full cursor-pointer border border-[var(--border-strong)] bg-[var(--bg)]/90 px-4 py-3 text-left">
+                <div class="flex items-center gap-3">
+                  <span class="flow-shape--diamond inline-flex h-5 w-5 shrink-0 items-center justify-center border border-amber-500/60 bg-amber-500/15">
+                    <KeyRound class="h-3 w-3 -rotate-45 text-amber-500" />
                   </span>
                   <div class="min-w-0">
                     <div class="text-sm font-semibold text-[var(--text)]">PrimaryIndex</div>
@@ -211,18 +205,16 @@ import BrandIcon from '@components/BrandIcon.astro';
               </button>
             </div>
 
-            <button type="button" data-node-id="wal" aria-expanded="false" class="flow-node flow-shape--wal w-full cursor-pointer border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-4 py-3.5 text-left">
+            <button type="button" data-node-id="wal" aria-expanded="false" class="flow-node flow-shape--wal w-full cursor-pointer border border-[var(--border-strong)] bg-[var(--bg)]/90 px-5 py-3 text-left">
               <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
-                  <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg)] text-[var(--red)]">
-                    <FileText class="h-4 w-4" />
-                  </span>
+                  <FileText class="h-4 w-4 shrink-0 text-[var(--red)]" />
                   <div>
                     <div class="text-sm font-semibold text-[var(--text)]">WAL · wal.log</div>
                     <div class="font-mono text-[11px] text-[var(--text-subtle)]">bincode · 1 MB BufWriter · fsync</div>
                   </div>
                 </div>
-                <span id="flow-wal-led" class="h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--red)]/40 transition-all" title="WAL write activity"></span>
+                <span id="flow-wal-led" class="h-2 w-2 shrink-0 rounded-full bg-[var(--red)]/40 transition-all" title="WAL write activity"></span>
               </div>
             </button>
           </div>
@@ -231,19 +223,17 @@ import BrandIcon from '@components/BrandIcon.astro';
         <!-- Explicit Asynchronous Boundary -->
         <div class="relative z-10 my-8 flex items-center gap-3">
           <div class="h-px flex-1 border-t border-dashed border-cyan-500/45"></div>
-          <span class="rounded-full border border-dashed border-cyan-500/45 bg-[var(--bg)]/95 px-3.5 py-1 font-mono text-[11px] text-cyan-600 dark:text-cyan-400">
-            Async Background Maintenance · Non-blocking
+          <span class="border border-dashed border-cyan-500/45 bg-[var(--bg)] px-3 py-0.5 font-mono text-[11px] text-cyan-600 dark:text-cyan-400">
+            Async Background Maintenance · 500 ms loop
           </span>
           <div class="h-px flex-1 border-t border-dashed border-cyan-500/45"></div>
         </div>
 
         <!-- Region D: Asynchronous Checkpoint + BufferPool + ChaCha20 Disk -->
         <div class="relative z-10 grid grid-cols-1 gap-5 md:grid-cols-12 md:gap-7">
-          <button type="button" data-node-id="checkpoint" aria-expanded="false" class="flow-node flow-shape--worker w-full cursor-pointer border border-dashed border-[var(--border-strong)] bg-[var(--surface-elevated)]/80 px-5 py-3.5 text-left md:col-span-4">
+          <button type="button" data-node-id="checkpoint" aria-expanded="false" class="flow-node flow-shape--worker w-full cursor-pointer border border-dashed border-[var(--border-strong)] bg-[var(--bg)]/80 px-5 py-3 text-left md:col-span-4">
             <div class="flex items-center gap-3">
-              <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg)] text-cyan-500">
-                <RefreshCw class="h-4 w-4" />
-              </span>
+              <RefreshCw class="h-4 w-4 shrink-0 text-cyan-500" />
               <div class="min-w-0">
                 <div class="text-sm font-semibold text-[var(--text)]">Checkpoint</div>
                 <div class="truncate font-mono text-[11px] text-[var(--text-subtle)]">Async worker · &gt;5s / &gt;5 MB</div>
@@ -251,11 +241,9 @@ import BrandIcon from '@components/BrandIcon.astro';
             </div>
           </button>
 
-          <button type="button" data-node-id="bufferpool" aria-expanded="false" class="flow-node flow-shape--pool w-full cursor-pointer rounded-xl border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-4 py-3.5 text-left md:col-span-4">
+          <button type="button" data-node-id="bufferpool" aria-expanded="false" class="flow-node flow-shape--pool w-full cursor-pointer border border-[var(--border-strong)] bg-[var(--bg)]/90 px-4 py-3 text-left md:col-span-4">
             <div class="flex items-center gap-3">
-              <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg)] text-[var(--blue)]">
-                <Database class="h-4 w-4" />
-              </span>
+              <Database class="h-4 w-4 shrink-0 text-[var(--blue)]" />
               <div class="min-w-0">
                 <div class="text-sm font-semibold text-[var(--text)]">BufferPoolManager</div>
                 <div class="truncate font-mono text-[11px] text-[var(--text-subtle)]">15,000-frame LRU · 4 KB</div>
@@ -263,11 +251,9 @@ import BrandIcon from '@components/BrandIcon.astro';
             </div>
           </button>
 
-          <button type="button" data-node-id="disk" aria-expanded="false" class="flow-node flow-shape--disk w-full cursor-pointer rounded-xl border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-4 py-3.5 text-left md:col-span-4">
+          <button type="button" data-node-id="disk" aria-expanded="false" class="flow-node flow-shape--disk w-full cursor-pointer border border-[var(--border-strong)] bg-[var(--bg)]/90 px-4 py-3 text-left md:col-span-4">
             <div class="flex items-center gap-3">
-              <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg)] text-[var(--text)]">
-                <HardDrive class="h-4 w-4" />
-              </span>
+              <HardDrive class="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
               <div class="min-w-0">
                 <div class="text-sm font-semibold text-[var(--text)]">ChaCha20 Disk</div>
                 <div class="truncate font-mono text-[11px] text-[var(--text-subtle)]">Columnar .bin · 4 KB pages</div>
@@ -830,7 +816,8 @@ import BrandIcon from '@components/BrandIcon.astro';
         const inRoute = routeNodes.has(nid);
         const isCurrent = step.node === nid;
         const isSel = selectedNode === nid;
-        el.style.opacity = inRoute ? '1' : '0.35';
+        const isBgNode = nid === 'checkpoint' || nid === 'bufferpool' || nid === 'disk';
+        el.style.opacity = inRoute ? '1' : isBgNode ? '0.8' : '0.35';
         el.style.borderColor = isSel ? 'var(--blue)' : isCurrent ? (step.lane === 'res' ? '#38bdf8' : op.color) : '';
         el.style.boxShadow = isCurrent
           ? `0 0 0 2px ${step.lane === 'res' ? '#38bdf8' : op.color}`
@@ -908,7 +895,10 @@ import BrandIcon from '@components/BrandIcon.astro';
         setMultiOrb(multiPkts.deleteReq, concatPath([segClientsTlsReq, segTlsEngineReq, segEngineIdx]), true, 'clients', 5);
         setMultiOrb(multiPkts.bg1, segBgFull, true, 'checkpoint', 0);
       } else if (op) {
-        Object.values(multiPkts).forEach((p) => setMultiOrb(p, '', false, 'clients', 0));
+        Object.entries(multiPkts).forEach(([k, p]) => {
+          if (k === 'bg1') setMultiOrb(p, segBgFull, true, 'checkpoint', 0);
+          else setMultiOrb(p, '', false, 'clients', 0);
+        });
 
         const showIdx = mode === 'insert' || mode === 'select' || mode === 'delete';
         const showWal = mode !== 'select';
@@ -931,8 +921,9 @@ import BrandIcon from '@components/BrandIcon.astro';
         addWire(segEngineTlsRes, '#38bdf8', 0.88, 2.2, 'flow-arrow-res');
         addWire(segTlsClientsRes, '#38bdf8', 0.88, 2.2, 'flow-arrow-res');
 
-        addWire(segMemChk, '#06b6d4', mode === 'select' ? 0.14 : 0.35, 1.4, 'flow-arrow-bg', true);
-        addWire(segChkPool, '#06b6d4', mode === 'select' ? 0.14 : 0.35, 1.4, 'flow-arrow-bg', true);
+        addWire(segMemChk, '#06b6d4', 0.45, 1.5, 'flow-arrow-bg', true);
+        addWire(segChkPool, '#06b6d4', 0.45, 1.5, 'flow-arrow-bg', true);
+        if (mode !== 'select') addWire(segPoolDisk, '#06b6d4', 0.45, 1.5, 'flow-arrow-bg', true);
       }
 
       if (walLed) {
