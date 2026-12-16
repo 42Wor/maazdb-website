@@ -3,7 +3,6 @@ title: Installation
 description: Install MaazDB v13.6.0 on Linux, macOS, or Windows and verify release checksums.
 section: Getting started
 order: 1
-category: procedural
 ---
 
 MaazDB `v13.6.0` ships two core binaries per release archive: `maazdb-server` (the database engine) and `maazdb-cli` (the standalone interactive and batch client).
@@ -15,7 +14,7 @@ MaazDB `v13.6.0` ships two core binaries per release archive: `maazdb-server` (t
 - **Network:** Outbound HTTPS access to `maazdb.vercel.app` and the release download mirrors listed on the [Install page](/install/).
 - **Port:** TCP port `8888` available on the host running `maazdb-server`.
 
-> **NOTE** — The one-line install scripts stop active `maazdb-server` and `maazdb-cli` processes, copy binaries into place, and configure a service unit where supported. They do not verify release checksums automatically; use the manual verification procedure below when validating downloaded archives.
+The one-line installers stop any active processes, install the binaries, and register a service unit where supported. They do not verify checksums; use the verification procedure below for validated installs.
 
 ## Linux (`amd64`)
 

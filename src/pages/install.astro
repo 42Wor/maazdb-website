@@ -1,19 +1,18 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
 import { SITE, PLATFORMS, RELEASE_TAG_URL } from '@data/maazdb';
-import { Download, Copy, Check, FileCheck, ArrowUpRight, Terminal, BookOpen } from '@lucide/astro';
+import { Copy, Check, ArrowUpRight, BookOpen } from '@lucide/astro';
 ---
 
 <BaseLayout
   title={`Install ${SITE.version} — ${SITE.name}`}
   description={`Download MaazDB ${SITE.version} server and CLI binaries for Linux (amd64), macOS (arm64), and Windows (x64) with SHA-256 checksums.`}
 >
-  <section class="border-b border-[var(--border)] py-12 sm:py-14">
+  <section data-reveal class="border-b border-[var(--border)] py-12 sm:py-14">
     <div class="mx-auto w-full max-w-[1560px] px-6 sm:px-10 lg:px-14">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p class="text-sm font-medium text-[var(--red)]">Release {SITE.version}</p>
-          <h1 class="mt-2 text-3xl font-semibold tracking-tight text-[var(--text)] sm:text-4xl">
+          <h1 class="text-3xl font-semibold tracking-tight text-[var(--text)] sm:text-4xl">
             Install MaazDB
           </h1>
           <p class="mt-3 max-w-2xl text-base leading-relaxed text-[var(--text-muted)]">
@@ -34,7 +33,7 @@ import { Download, Copy, Check, FileCheck, ArrowUpRight, Terminal, BookOpen } fr
     </div>
   </section>
 
-  <section class="py-12">
+  <section data-reveal class="py-12">
     <div class="mx-auto w-full max-w-[1560px] px-6 sm:px-10 lg:px-14">
       <div class="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
         <div class="flex flex-wrap items-center gap-2 border-b border-[var(--border)] bg-[var(--surface-elevated)]/60 px-5 py-3.5 sm:px-6" role="tablist">
@@ -58,67 +57,47 @@ import { Download, Copy, Check, FileCheck, ArrowUpRight, Terminal, BookOpen } fr
         <div class="p-6 sm:p-8">
           {PLATFORMS.map((p, idx) => (
             <div data-os-panel={p.id} class:list={['os-panel space-y-6', idx !== 0 && 'hidden']}>
-              <div>
-                <div class="mb-2.5 flex items-center gap-2 text-sm font-medium text-[var(--text)]">
-                  <Terminal class="h-4 w-4 text-[var(--red)]" />
-                  <span>One-Line Installer ({p.oneLiner.shell})</span>
-                </div>
-                <div class="flex items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--code-bg)] px-4 py-3.5">
-                  <code class="overflow-x-auto font-mono text-sm text-[var(--text)]">
-                    {p.oneLiner.command}
-                  </code>
-                  <button
-                    type="button"
-                    data-os-copy={p.oneLiner.command}
-                    class="os-copy-btn inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 font-mono text-xs font-medium text-[var(--text)] hover:border-[var(--red)]"
-                  >
-                    <Copy class="os-copy-icon h-3.5 w-3.5" />
-                    <Check class="os-check-icon hidden h-3.5 w-3.5 text-emerald-500" />
-                    <span>Copy</span>
-                  </button>
-                </div>
+              <div class="flex items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--code-bg)] px-4 py-3.5">
+                <code class="overflow-x-auto font-mono text-sm text-[var(--text)]">
+                  {p.oneLiner.command}
+                </code>
+                <button
+                  type="button"
+                  data-os-copy={p.oneLiner.command}
+                  class="os-copy-btn inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 font-mono text-xs font-medium text-[var(--text)] hover:border-[var(--red)]"
+                >
+                  <Copy class="os-copy-icon h-3.5 w-3.5" />
+                  <Check class="os-check-icon hidden h-3.5 w-3.5 text-emerald-500" />
+                  <span>Copy</span>
+                </button>
               </div>
 
               <div>
                 <h2 class="mb-3 text-sm font-semibold text-[var(--text)]">
                   Direct Artifacts ({p.label} {p.arch})
                 </h2>
-                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  <a
-                    href={p.primary.url}
-                    class="flex items-center justify-between gap-3 rounded-xl border border-[var(--red)]/40 bg-[var(--red-soft)] p-4 transition-colors hover:border-[var(--red)]"
-                  >
-                    <div class="min-w-0">
-                      <div class="truncate font-mono text-sm font-semibold text-[var(--text)]">{p.primary.name}</div>
-                      <div class="mt-0.5 text-xs text-[var(--text-muted)]">{p.primary.kind}</div>
-                    </div>
-                    <Download class="h-5 w-5 shrink-0 text-[var(--red)]" />
-                  </a>
-
-                  {p.extras.map((ext) => (
-                    <a
-                      href={ext.url}
-                      class="flex items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4 transition-colors hover:border-[var(--blue)]"
-                    >
-                      <div class="min-w-0">
-                        <div class="truncate font-mono text-sm font-semibold text-[var(--text)]">{ext.name}</div>
-                        <div class="mt-0.5 text-xs text-[var(--text-muted)]">{ext.kind}</div>
-                      </div>
-                      <Download class="h-5 w-5 shrink-0 text-[var(--blue)]" />
+                <ul class="space-y-2 text-sm">
+                  <li>
+                    <a href={p.primary.url} class="inline-flex flex-wrap items-baseline gap-2 text-[var(--text)] hover:text-[var(--red)]">
+                      <span class="font-mono font-semibold">{p.primary.name}</span>
+                      <span class="text-[var(--text-subtle)]">· {p.primary.kind}</span>
                     </a>
+                  </li>
+                  {p.extras.map((ext) => (
+                    <li>
+                      <a href={ext.url} class="inline-flex flex-wrap items-baseline gap-2 text-[var(--text)] hover:text-[var(--blue)]">
+                        <span class="font-mono font-semibold">{ext.name}</span>
+                        <span class="text-[var(--text-subtle)]">· {ext.kind}</span>
+                      </a>
+                    </li>
                   ))}
-
-                  <a
-                    href={p.checksums.url}
-                    class="flex items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4 transition-colors hover:border-[var(--border-strong)]"
-                  >
-                    <div class="min-w-0">
-                      <div class="truncate font-mono text-sm font-semibold text-[var(--text)]">{p.checksums.name}</div>
-                      <div class="mt-0.5 text-xs text-[var(--text-muted)]">SHA-256 Checksums</div>
-                    </div>
-                    <FileCheck class="h-5 w-5 shrink-0 text-[var(--text-muted)]" />
-                  </a>
-                </div>
+                  <li>
+                    <a href={p.checksums.url} class="inline-flex flex-wrap items-baseline gap-2 text-[var(--text-muted)] hover:text-[var(--text)]">
+                      <span class="font-mono">{p.checksums.name}</span>
+                      <span class="text-[var(--text-subtle)]">· SHA-256 checksums</span>
+                    </a>
+                  </li>
+                </ul>
               </div>
 
               <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4">

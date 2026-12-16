@@ -3,7 +3,6 @@ title: Security model
 description: Transport security, challenge-response authentication, 0-RTT protections, ChaCha20 page encryption, and explicit cryptographic boundaries.
 section: Architecture
 order: 7
-category: descriptive
 ---
 
 MaazDB `v13.6.0` secures wire connections with TLS 1.3 and challenge-response authentication, and encrypts columnar data pages on disk with ChaCha20. This page documents both the implemented controls and their deliberate or current boundaries.
@@ -13,7 +12,7 @@ MaazDB `v13.6.0` secures wire connections with TLS 1.3 and challenge-response au
 - **Server listener:** `maazdb-server` accepts TCP connections with `TCP_NODELAY` enabled and wraps every socket in TLS 1.3 via `tokio-rustls` / `rustls` (5-second handshake timeout, 60-second idle connection timeout).
 - **Auto-generated certificates:** On startup, if either `server.cert_file` or `server.key_file` does not exist, MaazDB generates a self-signed 10-year PEM certificate (`rcgen`) with Subject Alternative Names (SANs) for `localhost` and `127.0.0.1`.
 
-> **CAUTION** — All four official `2.0.0` SDKs and `maazdb-cli` currently configure TLS with server certificate verification disabled (`NoCertificateVerification` / `CERT_NONE` / `InsecureSkipVerify: true` / `rejectUnauthorized: false`) so they connect out-of-the-box against auto-generated self-signed certificates. This protects against passive network sniffing, but does not prevent active man-in-the-middle attacks on untrusted networks unless certificate validation or pinning is added at the client layer.
+All four 2.0.0 SDKs and maazdb-cli configure TLS with server certificate verification disabled (NoCertificateVerification / CERT_NONE / InsecureSkipVerify: true / rejectUnauthorized: false) to connect out of the box against self-signed certificates. This protects against passive sniffing but not active MITM attacks on untrusted networks unless validation or pinning is added.
 
 ## Authentication and handshake
 

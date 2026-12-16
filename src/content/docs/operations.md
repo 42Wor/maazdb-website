@@ -3,7 +3,6 @@ title: Backup and restore
 description: BACKUP, SHOW BACKUPS, and RESTORE procedures for MaazDB v13.6.0.
 section: Using MaazDB
 order: 5
-category: procedural
 ---
 
 MaazDB provides three built-in SQL statements for snapshot-level backup and recovery: `BACKUP`, `SHOW BACKUPS`, and `RESTORE`.
@@ -16,9 +15,9 @@ MaazDB provides three built-in SQL statements for snapshot-level backup and reco
 
 > **WARNING** — `RESTORE '<backup_folder>'` deletes the entire active database directory (`{data_dir}/{current_db}`) via recursive removal before copying the backup directory into place. All writes committed after the snapshot was taken are permanently lost, and running `RESTORE` while connected to the wrong `USE <db>;` session overwrites that database.
 
-> **CAUTION** — `BACKUP '<folder_name>'` removes any existing directory at `{data_dir}/{folder_name}` before copying files. Choose unique folder names (or omit the name to let MaazDB generate a timestamped folder) so prior backups are not overwritten.
+BACKUP '<folder_name>' removes any existing directory at {data_dir}/{folder_name} before copying. Use unique names or omit the argument for a timestamped folder.
 
-## Procedure: Create a backup (`BACKUP`)
+## Create a backup (`BACKUP`)
 
 1. Select the database you want to snapshot:
 
@@ -42,7 +41,7 @@ MaazDB provides three built-in SQL statements for snapshot-level backup and reco
 
 3. Confirm the server returns `Backup Successful.` along with the target folder name.
 
-## Procedure: List available backups (`SHOW BACKUPS`)
+## List available backups (`SHOW BACKUPS`)
 
 1. Run `SHOW BACKUPS;` from any authenticated session:
 
@@ -54,7 +53,7 @@ MaazDB provides three built-in SQL statements for snapshot-level backup and reco
 
    > **NOTE** — `SHOW BACKUPS` discovers snapshots by scanning subdirectories directly under `storage.data_dir` for `db_info.json` files marked `db_type = "Backup"`. Backups moved outside `storage.data_dir` will not appear in `SHOW BACKUPS`.
 
-## Procedure: Restore a snapshot (`RESTORE`)
+## Restore a snapshot (`RESTORE`)
 
 1. Verify the exact backup folder name using `SHOW BACKUPS;`.
 2. Ensure no concurrent clients are actively writing to the target database, and select the destination database carefully:

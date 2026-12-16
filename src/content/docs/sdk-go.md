@@ -3,7 +3,6 @@ title: Go SDK
 description: Install and use github.com/42Wor/maazdb-go/v2 (v2.0.0) with goroutine multiplexing over TLS 1.3.
 section: SDKs
 order: 11
-category: procedural
 ---
 
 The official Go driver is published at module path `github.com/42Wor/maazdb-go/v2` (`v2.0.0`). It implements Protocol v2.1 over TLS 1.3 with `TCP_NODELAY`, goroutine-safe multiplexing, and automatic `FLAG_EARLY_DATA` (`0x02`) tagging on read-only queries (`driver_id`: `maazdb-go-client-v1`).
@@ -13,7 +12,7 @@ The official Go driver is published at module path `github.com/42Wor/maazdb-go/v
 - Go `1.20` or newer.
 - A running `maazdb-server` `v13.6.0` instance (default `127.0.0.1:8888`).
 
-## Procedure: Install and connect
+## Install and connect
 
 1. Add the v2 module to your Go project:
 
@@ -72,4 +71,4 @@ The official Go driver is published at module path `github.com/42Wor/maazdb-go/v
 
 `go run .` prints the JSON result string for `SELECT * FROM users;` and exits `0`. `db.Query` is safe to invoke concurrently across goroutines (`30`-second per-query timeout).
 
-> **CAUTION** — `maazdb-go` `v2.0.0` sets `tls.Config{InsecureSkipVerify: true}` so it connects cleanly to self-signed server certificates. Tighten TLS verification before traversing untrusted public networks.
+maazdb-go v2.0.0 sets InsecureSkipVerify: true to accept self-signed server certificates. Tighten TLS verification before using untrusted networks — see [Security model](/docs/security/).

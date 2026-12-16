@@ -62,16 +62,13 @@ const grouped = sectionOrder
                 href={`/docs/${doc.id}/`}
                 data-doc-card
                 data-doc-search={`${doc.data.title} ${doc.data.description} ${doc.data.section}`.toLowerCase()}
-                class="group flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-all hover:border-[var(--red)]"
+                class="hover-lift group flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-all hover:border-[var(--red)]"
               >
                 <div>
                   <div class="flex items-center justify-between gap-2">
                     <h3 class="text-lg font-semibold text-[var(--text)] group-hover:text-[var(--red)]">
                       {doc.data.title}
                     </h3>
-                    <span class="rounded border border-[var(--border)] bg-[var(--bg)] px-2.5 py-0.5 font-mono text-[11px] uppercase text-[var(--text-subtle)]">
-                      {doc.data.category}
-                    </span>
                   </div>
                   <p class="mt-2.5 text-[15px] leading-relaxed text-[var(--text-muted)]">
                     {doc.data.description}

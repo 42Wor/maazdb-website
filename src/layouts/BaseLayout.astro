@@ -61,10 +61,26 @@ const ogImageUrl = new URL(SITE.ogImage, SITE.url).toString();
     </script>
   </head>
   <body>
+    <a href="#main-content" class="skip-link">Skip to content</a>
+    <div class="scroll-progress" aria-hidden="true"></div>
     <Header currentPath={Astro.url.pathname} />
-    <main class="flex-1">
+    <main id="main-content" class="flex-1">
       <slot />
     </main>
     <Footer />
+    <script is:inline>
+      (() => {
+        const sp = document.querySelector('.scroll-progress');
+        if (!sp) return;
+        const update = () => {
+          const h = document.documentElement;
+          const max = h.scrollHeight - h.clientHeight;
+          sp.style.transform = 'scaleX(' + (max > 0 ? h.scrollTop / max : 0) + ')';
+        };
+        window.addEventListener('scroll', update, { passive: true });
+        window.addEventListener('resize', update, { passive: true });
+        update();
+      })();
+    </script>
   </body>
 </html>

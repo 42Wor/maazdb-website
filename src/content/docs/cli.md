@@ -3,7 +3,6 @@ title: CLI reference
 description: maazdb-cli flags, output formatters, interactive REPL commands, and batch SQL execution.
 section: Using MaazDB
 order: 3
-category: mixed
 ---
 
 `maazdb-cli` is the standalone terminal client for MaazDB `v13.6.0`. It embeds an async multiplexed Protocol v2.1 engine (`sdk-cli`) over TLS 1.3 and provides an interactive SQL shell, batch script execution, a configuration wizard, and a TUI server monitor.
@@ -21,9 +20,9 @@ category: mixed
 | `-f` | `-f`, `--f`, `-format`, `--format`, `format` | `table \| json \| csv \| tsv` | Set output formatter (`table` by default). Unrecognized values fall back to `table`. |
 | `[FILE]` | Positional path | `<file.sql>` | Execute the specified existing `.sql` file directly without entering the REPL. |
 
-> **NOTE** — When running from source via Cargo, place `--` before CLI options so Cargo forwards them: `cargo run -- -f json script.sql`.
+When running from source via Cargo, prefix CLI options with `--` so Cargo forwards them: `cargo run -- -f json script.sql`.
 
-## Procedure: Configure and verify connectivity
+## Configure and verify connectivity
 
 ### Prerequisites
 
@@ -49,7 +48,7 @@ category: mixed
 
 The CLI prints `Connected via TLS 1.3` and displays the `maazdb>` prompt. If the connection fails, an offline recovery prompt lets you launch the configuration wizard (`1`), open the performance monitor (`2`), or exit (`3`).
 
-## Procedure: Execute batch SQL scripts
+## Execute batch SQL scripts
 
 Run a `.sql` script file non-interactively with `-s` or a positional path, optionally combined with `-f`:
 

@@ -2,80 +2,30 @@
 import { Database, HardDrive, Zap, Shield, Layers, Terminal } from '@lucide/astro';
 
 const features = [
-  {
-    icon: 'database',
-    accent: 'red',
-    title: 'Append-First WAL Durability',
-    detail: 'Serializes committed rows to wal.log with a 1 MB buffer auto-flush, 500 ms background fsync, and automatic crash replay on startup.',
-  },
-  {
-    icon: 'harddrive',
-    accent: 'blue',
-    title: '4 KB ChaCha20 Columnar Storage',
-    detail: 'Background checkpoints flush columns into aligned 4,096-byte pages encrypted in place with a 12-byte random per-page nonce.',
-  },
-  {
-    icon: 'zap',
-    accent: 'red',
-    title: 'Lock-Free MVCC Isolation',
-    detail: 'Each row records xmin and atomic xmax IDs. Queries read from a lightweight TxSnapshot without blocking active writers.',
-  },
-  {
-    icon: 'shield',
-    accent: 'blue',
-    title: 'TLS 1.3 Binary Wire Protocol',
-    detail: 'Direct 8-byte big-endian framing over rustls with HMAC-SHA256 challenge auth, Argon2id hashes, and 16-way socket multiplexing.',
-  },
-  {
-    icon: 'layers',
-    accent: 'red',
-    title: 'Chunked Primary & Sparse Indexes',
-    detail: 'Sorted primary-key chunks (20,000 keys per chunk) pair with .sparse offset checkpoints every 1,000 Text or UUID rows.',
-  },
-  {
-    icon: 'terminal',
-    accent: 'blue',
-    title: 'maazdb-cli & Built-In Snapshots',
-    detail: 'Includes an interactive SQL shell, table/JSON/CSV/TSV output modes, a live -m TUI monitor, and native BACKUP and RESTORE statements.',
-  },
+  { Icon: Database, accent: 'red', title: 'Append-first WAL durability', detail: 'Commits serialize to wal.log with a 1 MB buffer, 500 ms background fsync, and automatic crash replay.' },
+  { Icon: HardDrive, accent: 'blue', title: '4 KB ChaCha20 columnar storage', detail: 'Checkpoints flush columns into 4,096-byte pages encrypted in place with a per-page nonce.' },
+  { Icon: Zap, accent: 'red', title: 'Lock-free MVCC isolation', detail: 'Rows carry xmin/xmax IDs; readers use a lightweight TxSnapshot without blocking writers.' },
+  { Icon: Shield, accent: 'blue', title: 'TLS 1.3 binary wire protocol', detail: '8-byte big-endian framing over rustls with HMAC-SHA256 auth and 16-way socket multiplexing.' },
+  { Icon: Layers, accent: 'red', title: 'Chunked primary & sparse indexes', detail: 'Sorted primary-key chunks and .sparse offset checkpoints keep text and UUID lookups fast.' },
+  { Icon: Terminal, accent: 'blue', title: 'maazdb-cli & built-in snapshots', detail: 'Interactive SQL shell, table/JSON/CSV/TSV output, a -m TUI monitor, and native BACKUP/RESTORE.' },
 ] as const;
 ---
 
-<section class="w-full border-y border-[var(--border)] bg-[var(--surface)]/50 py-14">
+<section class="w-full overflow-hidden border-y border-[var(--border)] bg-[var(--surface)]/50 py-14">
   <div class="mx-auto mb-8 w-full max-w-[1560px] px-6 sm:px-10 lg:px-14">
-    <div class="flex flex-col justify-between gap-3 md:flex-row md:items-end">
-      <div>
-        <p class="text-sm font-medium text-[var(--red)]">Core Capabilities</p>
-        <h2 class="mt-1 text-2xl font-semibold tracking-tight text-[var(--text)] sm:text-3xl">
-          Predictable Rust Storage &amp; Concurrency
-        </h2>
-      </div>
-      <p class="max-w-xl text-[15px] text-[var(--text-muted)]">
-        Hover any card to pause. Engineered for clear failure boundaries and steady read/write isolation.
-      </p>
-    </div>
+    <h2 class="text-2xl font-semibold tracking-tight text-[var(--text)] sm:text-3xl">
+      Core capabilities
+    </h2>
   </div>
 
-  <div class="belt-wrapper belt-mask w-full overflow-hidden">
+  <div class="belt-wrapper belt-mask w-full">
     <div class="belt-track gap-5 px-5 py-1">
       {features.map((f) => {
-        const iconTone = f.accent === 'red' ? 'bg-[var(--red-soft)] text-[var(--red)]' : 'bg-[var(--blue-soft)] text-[var(--blue)]';
+        const Icon = f.Icon;
         return (
-          <article class="w-[330px] shrink-0 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-colors hover:border-[var(--red)] sm:w-[390px]">
-            <div class:list={['inline-flex rounded-xl p-2.5', iconTone]}>
-              {f.icon === 'database' ? (
-                <Database class="h-5 w-5" />
-              ) : f.icon === 'harddrive' ? (
-                <HardDrive class="h-5 w-5" />
-              ) : f.icon === 'zap' ? (
-                <Zap class="h-5 w-5" />
-              ) : f.icon === 'shield' ? (
-                <Shield class="h-5 w-5" />
-              ) : f.icon === 'layers' ? (
-                <Layers class="h-5 w-5" />
-              ) : (
-                <Terminal class="h-5 w-5" />
-              )}
+          <article class="hover-lift w-[280px] shrink-0 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-colors hover:border-[var(--red)] sm:w-[340px] lg:w-[380px]">
+            <div class:list={['inline-flex rounded-xl p-2.5', f.accent === 'red' ? 'bg-[var(--red-soft)] text-[var(--red)]' : 'bg-[var(--blue-soft)] text-[var(--blue)]']}>
+              <Icon class="h-5 w-5" />
             </div>
             <h3 class="mt-4 text-lg font-semibold text-[var(--text)]">{f.title}</h3>
             <p class="mt-2 text-[15px] leading-relaxed text-[var(--text-muted)]">{f.detail}</p>
@@ -84,23 +34,11 @@ const features = [
       })}
 
       {features.map((f) => {
-        const iconTone = f.accent === 'red' ? 'bg-[var(--red-soft)] text-[var(--red)]' : 'bg-[var(--blue-soft)] text-[var(--blue)]';
+        const Icon = f.Icon;
         return (
-          <article aria-hidden="true" class="w-[330px] shrink-0 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-colors hover:border-[var(--red)] sm:w-[390px]">
-            <div class:list={['inline-flex rounded-xl p-2.5', iconTone]}>
-              {f.icon === 'database' ? (
-                <Database class="h-5 w-5" />
-              ) : f.icon === 'harddrive' ? (
-                <HardDrive class="h-5 w-5" />
-              ) : f.icon === 'zap' ? (
-                <Zap class="h-5 w-5" />
-              ) : f.icon === 'shield' ? (
-                <Shield class="h-5 w-5" />
-              ) : f.icon === 'layers' ? (
-                <Layers class="h-5 w-5" />
-              ) : (
-                <Terminal class="h-5 w-5" />
-              )}
+          <article aria-hidden="true" class="hover-lift w-[280px] shrink-0 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:w-[340px] lg:w-[380px]">
+            <div class:list={['inline-flex rounded-xl p-2.5', f.accent === 'red' ? 'bg-[var(--red-soft)] text-[var(--red)]' : 'bg-[var(--blue-soft)] text-[var(--blue)]']}>
+              <Icon class="h-5 w-5" />
             </div>
             <h3 class="mt-4 text-lg font-semibold text-[var(--text)]">{f.title}</h3>
             <p class="mt-2 text-[15px] leading-relaxed text-[var(--text-muted)]">{f.detail}</p>

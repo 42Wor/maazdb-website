@@ -3,7 +3,6 @@ title: Configuration
 description: Reference for maazdb.toml server settings, precedence order, environment overrides, and client config.json.
 section: Getting started
 order: 2
-category: reference
 ---
 
 MaazDB keeps server settings (`maazdb.toml`) separate from CLI connection settings (`config.json`). Both files are auto-generated with defaults in OS-specific configuration directories if absent.
@@ -22,7 +21,6 @@ At startup, `maazdb-server` resolves settings in the following order (each step 
 3. Optional `./maazdb.toml` in the server working directory.
 4. Environment variables prefixed with `MAAZDB` using `__` between section and key (for example `MAAZDB__SERVER__PORT=9000` or `MAAZDB__STORAGE__DATA_DIR=/var/lib/maazdb`).
 
-> **NOTE** — The `-c` flag belongs to `maazdb-cli` (it launches the client configuration wizard). `maazdb-server` loads `maazdb.toml` automatically via the paths and `MAAZDB__*` environment variables listed above.
 
 ### Default file
 
@@ -71,7 +69,7 @@ level = "info"
 | `max_log_size_mb` | `u64` | `50` | Maximum log file size in megabytes before logging stops. |
 | `level` | `string` | `"info"` | Tracing verbosity filter: `"trace"`, `"debug"`, `"info"`, `"warn"`, or `"error"`. |
 
-> **NOTE** — On-disk ChaCha20 page encryption uses a compiled-in 32-byte key in `v13.6.0`; there is no encryption key or KMS option in `maazdb.toml`. See [Security model](/docs/security/).
+On-disk ChaCha20 page encryption uses a compiled-in 32-byte key; there is no key or KMS option in `maazdb.toml`. See [Security model](/docs/security/).
 
 ## Client configuration (`config.json`)
 
@@ -101,4 +99,4 @@ The standalone client (`maazdb-cli`) stores its connection profile in `config.js
 | `username` | `string` | `"admin"` | Database user sent during the Protocol v2.1 handshake. |
 | `password` | `string` | `"admin"` | Password used for HMAC-SHA256 challenge signing and Argon2id verification. |
 
-> **CAUTION** — `config.json` stores `password` in plaintext JSON on disk so non-interactive scripts and the REPL can reconnect. Restrict file permissions on shared hosts, and update it via `maazdb-cli -c`.
+`config.json` stores `password` in plaintext JSON so non-interactive scripts and the REPL can reconnect. Restrict file permissions on shared hosts and update it via `maazdb-cli -c`.
