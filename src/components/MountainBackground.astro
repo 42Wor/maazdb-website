@@ -4,150 +4,162 @@
 <div class="mountain-bg" aria-hidden="true">
   <svg
     class="mountain-bg__svg"
-    viewBox="0 0 1600 900"
-    preserveAspectRatio="xMidYMax slice"
+    viewBox="0 0 1600 1000"
+    preserveAspectRatio="xMidYMid slice"
     xmlns="http://www.w3.org/2000/svg"
   >
     <defs>
-      <radialGradient id="mtn-glow-red" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="var(--red)" stop-opacity="var(--mtn-glow-red-op)" />
-        <stop offset="65%" stop-color="var(--red)" stop-opacity="0.02" />
+      <linearGradient id="mtn-sky-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="var(--bg)" stop-opacity="0.96" />
+        <stop offset="48%" stop-color="var(--mtn-sky-mid)" stop-opacity="0.55" />
+        <stop offset="100%" stop-color="var(--mtn-sky-low)" stop-opacity="0.35" />
+      </linearGradient>
+
+      <radialGradient id="mtn-dragon-aura" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="var(--red)" stop-opacity="var(--mtn-dragon-op)" />
+        <stop offset="52%" stop-color="var(--red)" stop-opacity="0.06" />
         <stop offset="100%" stop-color="var(--red)" stop-opacity="0" />
       </radialGradient>
 
-      <radialGradient id="mtn-glow-blue" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="var(--blue)" stop-opacity="var(--mtn-glow-blue-op)" />
-        <stop offset="65%" stop-color="var(--blue)" stop-opacity="0.02" />
-        <stop offset="100%" stop-color="var(--blue)" stop-opacity="0" />
+      <radialGradient id="mtn-alpine-aura" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="var(--mtn-jade)" stop-opacity="var(--mtn-jade-aura-op)" />
+        <stop offset="100%" stop-color="var(--mtn-jade)" stop-opacity="0" />
       </radialGradient>
 
-      <linearGradient id="mtn-far-grad" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="var(--mtn-far-top)" stop-opacity="var(--mtn-far-op)" />
-        <stop offset="75%" stop-color="var(--mtn-far-mid)" stop-opacity="0.22" />
-        <stop offset="100%" stop-color="var(--bg)" stop-opacity="0" />
+      <linearGradient id="mtn-far-range" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="var(--mtn-far-rock)" stop-opacity="var(--mtn-far-op)" />
+        <stop offset="68%" stop-color="var(--mtn-jade)" stop-opacity="0.32" />
+        <stop offset="100%" stop-color="var(--bg)" stop-opacity="0.08" />
       </linearGradient>
 
-      <linearGradient id="mtn-mid-grad" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="var(--mtn-mid-top)" stop-opacity="var(--mtn-mid-op)" />
-        <stop offset="70%" stop-color="var(--mtn-mid-low)" stop-opacity="0.5" />
-        <stop offset="100%" stop-color="var(--bg)" stop-opacity="0.95" />
+      <linearGradient id="mtn-giant-rock" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="var(--mtn-rock-top)" stop-opacity="var(--mtn-rock-op)" />
+        <stop offset="58%" stop-color="var(--mtn-jade-rock)" stop-opacity="0.88" />
+        <stop offset="100%" stop-color="var(--mtn-rock-low)" stop-opacity="0.95" />
       </linearGradient>
 
-      <linearGradient id="mtn-facet-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="var(--mtn-facet)" stop-opacity="var(--mtn-facet-op)" />
-        <stop offset="100%" stop-color="var(--bg)" stop-opacity="0.05" />
+      <linearGradient id="mtn-snow-face" x1="0%" y1="0%" x2="85%" y2="100%">
+        <stop offset="0%" stop-color="var(--mtn-snow)" stop-opacity="var(--mtn-snow-op)" />
+        <stop offset="58%" stop-color="var(--mtn-snow-jade)" stop-opacity="var(--mtn-snow-jade-op)" />
+        <stop offset="100%" stop-color="var(--mtn-jade-rock)" stop-opacity="0.08" />
       </linearGradient>
 
-      <linearGradient id="mtn-near-grad" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="var(--mtn-near-top)" stop-opacity="var(--mtn-near-op)" />
-        <stop offset="55%" stop-color="var(--mtn-near-mid)" stop-opacity="0.82" />
-        <stop offset="100%" stop-color="var(--bg)" stop-opacity="1" />
+      <linearGradient id="mtn-shadow-face" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="var(--mtn-shadow)" stop-opacity="var(--mtn-shadow-op)" />
+        <stop offset="100%" stop-color="var(--mtn-rock-low)" stop-opacity="0.25" />
       </linearGradient>
 
-      <linearGradient id="mtn-crest-red" x1="0%" y1="100%" x2="100%" y2="0%">
+      <linearGradient id="mtn-dragon-rim" x1="0%" y1="100%" x2="100%" y2="0%">
         <stop offset="0%" stop-color="var(--red)" stop-opacity="0" />
-        <stop offset="45%" stop-color="var(--red)" stop-opacity="0.38" />
-        <stop offset="100%" stop-color="var(--red)" stop-opacity="0.7" />
+        <stop offset="45%" stop-color="var(--red)" stop-opacity="0.42" />
+        <stop offset="100%" stop-color="var(--red)" stop-opacity="0.78" />
       </linearGradient>
 
-      <linearGradient id="mtn-crest-blue" x1="0%" y1="100%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="var(--blue)" stop-opacity="0" />
-        <stop offset="50%" stop-color="var(--blue)" stop-opacity="0.32" />
-        <stop offset="100%" stop-color="var(--blue)" stop-opacity="0.6" />
-      </linearGradient>
-
-      <radialGradient id="mtn-mist-grad" cx="50%" cy="50%" r="50%">
+      <radialGradient id="mtn-chasm-mist" cx="50%" cy="50%" r="50%">
         <stop offset="0%" stop-color="var(--mtn-mist)" stop-opacity="var(--mtn-mist-op)" />
+        <stop offset="65%" stop-color="var(--mtn-snow-jade)" stop-opacity="0.12" />
         <stop offset="100%" stop-color="var(--mtn-mist)" stop-opacity="0" />
       </radialGradient>
+
+      <linearGradient id="mtn-vantage-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="var(--mtn-vantage-top)" stop-opacity="0.96" />
+        <stop offset="45%" stop-color="var(--mtn-vantage-mid)" stop-opacity="0.98" />
+        <stop offset="100%" stop-color="var(--bg)" stop-opacity="1" />
+      </linearGradient>
     </defs>
 
-    <!-- Horizon alpenglow -->
-    <ellipse cx="640" cy="430" rx="540" ry="260" fill="url(#mtn-glow-red)" />
-    <ellipse cx="1220" cy="470" rx="460" ry="230" fill="url(#mtn-glow-blue)" />
+    <!-- Atmospheric sky & dragon summit aura -->
+    <rect width="1600" height="1000" fill="url(#mtn-sky-grad)" />
+    <ellipse cx="860" cy="315" rx="480" ry="240" fill="url(#mtn-dragon-aura)" />
+    <ellipse cx="420" cy="480" rx="560" ry="220" fill="url(#mtn-alpine-aura)" />
+    <ellipse cx="1260" cy="490" rx="520" ry="220" fill="url(#mtn-alpine-aura)" />
 
-    <!-- Subtle high-altitude sky markers -->
+    <!-- High-altitude stars -->
     <g fill="var(--mtn-star)" opacity="var(--mtn-star-op)">
-      <circle cx="140" cy="145" r="1.2" />
-      <circle cx="290" cy="210" r="1" />
-      <circle cx="430" cy="115" r="1.4" />
-      <circle cx="615" cy="185" r="1" />
-      <circle cx="760" cy="95" r="1.3" />
-      <circle cx="930" cy="160" r="1" />
-      <circle cx="1095" cy="120" r="1.4" />
-      <circle cx="1260" cy="205" r="1.1" />
-      <circle cx="1445" cy="135" r="1.3" />
-      <circle cx="1520" cy="255" r="1" />
+      <circle cx="135" cy="95" r="1.2" />
+      <circle cx="285" cy="145" r="1" />
+      <circle cx="465" cy="75" r="1.4" />
+      <circle cx="640" cy="125" r="1" />
+      <circle cx="995" cy="90" r="1.3" />
+      <circle cx="1175" cy="140" r="1" />
+      <circle cx="1365" cy="80" r="1.4" />
+      <circle cx="1495" cy="155" r="1.1" />
     </g>
 
-    <!-- Layer 1: Far alpine range -->
+    <!-- Distant glacial horizon range across the abyss -->
     <path
-      d="M-40,920 L-40,610 L110,545 L230,585 L380,475 L490,520 L650,415 L790,490 L940,440 L1080,505 L1240,395 L1390,470 L1520,435 L1640,515 L1640,920 Z"
-      fill="url(#mtn-far-grad)"
+      d="M-60,720 L-60,445 L110,360 L255,410 L420,285 L560,375 L710,270 L840,340 L1020,250 L1185,350 L1350,265 L1510,355 L1660,310 L1660,720 Z"
+      fill="url(#mtn-far-range)"
     />
     <path
-      d="M-40,610 L110,545 L230,585 L380,475 L490,520 L650,415 L790,490 L940,440 L1080,505 L1240,395 L1390,470 L1520,435 L1640,515"
+      d="M420,285 L340,385 L430,365 Z M710,270 L625,365 L715,350 Z M1020,250 L930,360 L1030,340 Z M1350,265 L1265,365 L1360,345 Z"
+      fill="url(#mtn-snow-face)"
+      opacity="0.55"
+    />
+
+    <!-- Colossal main massif (snow-covered & pale-greenish alpine slopes across the chasm) -->
+    <path
+      d="M-60,920 L-60,575 L95,465 L220,505 L385,345 L515,435 L645,320 L765,395 L905,195 L1035,340 L1165,275 L1315,415 L1455,345 L1660,470 L1660,920 Z"
+      fill="url(#mtn-giant-rock)"
+    />
+
+    <!-- Sweeping snowfields & glacial-jade ridges on sunlit slopes -->
+    <path d="M905,195 L765,395 L830,520 L925,435 L955,275 Z" fill="url(#mtn-snow-face)" />
+    <path d="M385,345 L220,505 L335,590 L435,480 Z" fill="url(#mtn-snow-face)" />
+    <path d="M645,320 L515,435 L605,535 L675,425 Z" fill="url(#mtn-snow-face)" />
+    <path d="M1165,275 L1035,340 L1100,485 L1200,395 Z" fill="url(#mtn-snow-face)" />
+    <path d="M1455,345 L1315,415 L1410,555 L1505,460 Z" fill="url(#mtn-snow-face)" />
+
+    <!-- Subtle greenish tundra & shadowed granite relief on steep cliffs -->
+    <path d="M905,195 L1035,340 L980,585 L880,490 Z" fill="url(#mtn-shadow-face)" />
+    <path d="M1165,275 L1315,415 L1245,620 L1125,525 Z" fill="url(#mtn-shadow-face)" />
+    <path d="M385,345 L515,435 L465,610 L355,540 Z" fill="url(#mtn-shadow-face)" />
+    <path d="M645,320 L765,395 L725,575 L615,500 Z" fill="url(#mtn-shadow-face)" />
+    <path d="M95,465 L220,505 L180,660 L55,615 Z" fill="url(#mtn-shadow-face)" />
+
+    <!-- Subtle pale-jade glacial slope strata -->
+    <path
+      d="M-40,685 Q280,565 620,625 T1260,575 T1640,635 L1640,920 L-40,920 Z"
+      fill="var(--mtn-jade-rock)"
+      opacity="var(--mtn-jade-slope-op)"
+    />
+
+    <!-- Sharp ridge contour lines & red dragon alpenglow crest near summit -->
+    <path
+      d="M-60,575 L95,465 L220,505 L385,345 L515,435 L645,320 L765,395 L905,195 L1035,340 L1165,275 L1315,415 L1455,345 L1660,470"
       fill="none"
-      stroke="var(--mtn-ridge-far)"
-      stroke-width="1"
+      stroke="var(--mtn-crest-line)"
+      stroke-width="1.3"
+      opacity="0.72"
+    />
+    <path
+      d="M765,395 L905,195 L1035,340"
+      fill="none"
+      stroke="url(#mtn-dragon-rim)"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+
+    <!-- Deep glacial gorge mist between distant peak and foreground vantage ridge -->
+    <ellipse class="mountain-bg__mist" cx="800" cy="690" rx="1020" ry="135" fill="url(#mtn-chasm-mist)" />
+    <ellipse class="mountain-bg__mist mountain-bg__mist--slow" cx="420" cy="745" rx="680" ry="95" fill="url(#mtn-chasm-mist)" />
+
+    <!-- Foreground vantage ridge (standing on the rocky snowy peak looking out) -->
+    <path
+      d="M-60,1020 L-60,765 L145,735 L335,805 L540,865 L805,905 L1075,855 L1275,785 L1470,730 L1660,770 L1660,1020 Z"
+      fill="url(#mtn-vantage-grad)"
+    />
+    <!-- Snow-dusted foreground rock edges -->
+    <path
+      d="M-60,765 L145,735 L250,772 L160,792 L-60,810 Z"
+      fill="url(#mtn-snow-face)"
       opacity="0.45"
     />
-
-    <!-- Layer 2: Primary massif + geometric shadow facets -->
     <path
-      d="M-40,920 L-40,680 L140,605 L290,645 L460,485 L575,535 L735,355 L880,495 L1035,445 L1190,540 L1355,415 L1505,525 L1640,480 L1640,920 Z"
-      fill="url(#mtn-mid-grad)"
-    />
-    <path d="M735,355 L880,495 L815,625 L700,545 Z" fill="url(#mtn-facet-grad)" />
-    <path d="M460,485 L575,535 L520,645 L430,590 Z" fill="url(#mtn-facet-grad)" />
-    <path d="M1355,415 L1505,525 L1430,640 L1315,560 Z" fill="url(#mtn-facet-grad)" />
-    <path d="M140,605 L290,645 L220,715 L110,680 Z" fill="url(#mtn-facet-grad)" />
-
-    <!-- Primary ridge line + dual-tone alpenglow highlights -->
-    <path
-      d="M-40,680 L140,605 L290,645 L460,485 L575,535 L735,355 L880,495 L1035,445 L1190,540 L1355,415 L1505,525 L1640,480"
-      fill="none"
-      stroke="var(--mtn-ridge-mid)"
-      stroke-width="1.2"
-      opacity="0.65"
-    />
-    <path
-      d="M290,645 L460,485 L575,535 L735,355"
-      fill="none"
-      stroke="url(#mtn-crest-red)"
-      stroke-width="1.6"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    />
-    <path
-      d="M1035,445 L1190,540 L1355,415"
-      fill="none"
-      stroke="url(#mtn-crest-blue)"
-      stroke-width="1.4"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    />
-
-    <!-- Layer 3: Subtle topographic contour lines -->
-    <g fill="none" stroke="var(--mtn-contour)" stroke-width="0.9" stroke-dasharray="3 7" opacity="var(--mtn-contour-op)">
-      <path d="M-20,710 Q240,635 480,685 T980,655 T1620,695" />
-      <path d="M-20,765 Q300,705 640,745 T1220,715 T1620,750" />
-    </g>
-
-    <!-- Drifting alpine valley mist -->
-    <ellipse class="mountain-bg__mist" cx="800" cy="710" rx="880" ry="95" fill="url(#mtn-mist-grad)" />
-
-    <!-- Layer 4: Foreground foothills -->
-    <path
-      d="M-40,920 L-40,745 L190,670 L390,735 L615,650 L840,725 L1095,645 L1330,720 L1520,665 L1640,715 L1640,920 Z"
-      fill="url(#mtn-near-grad)"
-    />
-    <path
-      d="M-40,745 L190,670 L390,735 L615,650 L840,725 L1095,645 L1330,720 L1520,665 L1640,715"
-      fill="none"
-      stroke="var(--mtn-ridge-near)"
-      stroke-width="1.1"
-      opacity="0.55"
+      d="M1470,730 L1275,785 L1365,808 L1535,768 L1660,770 Z"
+      fill="url(#mtn-snow-face)"
+      opacity="0.45"
     />
   </svg>
 </div>

@@ -3,7 +3,7 @@ import { SITE, CLIENT_ECOSYSTEM } from '@data/maazdb';
 import BrandIcon, { type BrandIconName } from '@components/BrandIcon.astro';
 ---
 
-<footer class="border-t border-[var(--border)] bg-[var(--surface)]">
+<footer class="border-t border-[var(--border)] bg-[var(--surface)]/92 backdrop-blur-md">
   <div class="mx-auto w-full max-w-[1560px] px-6 py-12 sm:px-10 lg:px-14">
     <div class="grid gap-10 lg:grid-cols-12">
       <div class="lg:col-span-5">
@@ -33,7 +33,7 @@ import BrandIcon, { type BrandIconName } from '@components/BrandIcon.astro';
             title={SITE.email}
             class="inline-flex h-10 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 text-sm text-[var(--text-muted)] transition-colors hover:border-[var(--red)] hover:text-[var(--text)]"
           >
-            <BrandIcon name="mail" class="h-4 w-4 text-[var(--red)]" />
+            <BrandIcon name="mail" class="h-4 w-4" />
             <span class="font-mono text-xs">{SITE.email}</span>
           </a>
 
@@ -45,7 +45,7 @@ import BrandIcon, { type BrandIconName } from '@components/BrandIcon.astro';
                 rel="noopener noreferrer"
                 aria-label={`${s.label} (${s.handle})`}
                 title={`${s.label} — ${s.handle}`}
-                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg)] text-[var(--text-muted)] transition-colors hover:border-[var(--red)] hover:text-[var(--red)]"
+                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg)] transition-colors hover:border-[var(--red)]"
               >
                 <BrandIcon name={s.id as BrandIconName} class="h-4 w-4" />
               </a>
