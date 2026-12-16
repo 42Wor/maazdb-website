@@ -1,5 +1,5 @@
 ---
-import { Terminal, ShieldCheck, Copy, Check } from '@lucide/astro';
+import { Terminal, ShieldCheck, Copy, Check, Activity } from '@lucide/astro';
 ---
 
 <div class="overflow-hidden rounded-2xl border border-[var(--border)] bg-[#0b0f17] text-slate-200 shadow-xl">
@@ -23,83 +23,99 @@ import { Terminal, ShieldCheck, Copy, Check } from '@lucide/astro';
     </div>
   </div>
 
-  <div class="space-y-3.5 p-5 font-mono text-[13px] leading-relaxed">
-    <div data-term-panel="repl" class="term-panel space-y-3">
-      <div class="flex flex-wrap items-center gap-2 border-b border-white/10 pb-3 text-xs text-slate-400">
+  <div class="font-mono text-[13px] leading-relaxed">
+    <!-- SQL REPL -->
+    <div data-term-panel="repl" class="term-panel">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-2.5 text-xs text-slate-400">
         <span class="inline-flex items-center gap-1.5 text-emerald-400">
           <ShieldCheck class="h-4 w-4" />
           Connected via TLS 1.3 (127.0.0.1:8888) · Protocol v2.1
         </span>
+        <button
+          type="button"
+          data-copy-text="maazdb-cli"
+          class="copy-btn inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded border border-white/15 bg-white/5 px-2.5 py-1 text-xs text-slate-300 transition-colors hover:border-[var(--red)] hover:text-white"
+        >
+          <Copy class="copy-icon h-3.5 w-3.5" />
+          <Check class="check-icon hidden h-3.5 w-3.5 text-emerald-400" />
+          <span>Copy</span>
+        </button>
       </div>
 
-      <div class="rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm">
-        <div class="flex items-center justify-between gap-3">
-          <div class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap" data-prompt>
-            <span class="font-semibold text-[#ef4444]">maazdb&gt; </span>
-            <span id="hero-typed-cmd" class="text-slate-100"></span><span class="repl-cursor text-slate-400">▋</span>
+      <div id="repl-screen" class="h-[320px] overflow-y-auto px-4 py-3 text-xs text-slate-300 sm:h-[400px] sm:text-[13px]">
+        <pre id="repl-pre" class="whitespace-pre leading-relaxed"></pre>
+      </div>
+    </div>
+
+    <!-- Batch JSON -->
+    <div data-term-panel="json" class="term-panel hidden">
+      <div class="flex flex-wrap items-center gap-2 border-b border-white/10 px-4 py-2.5 text-xs text-slate-400">
+        <span class="inline-flex items-center gap-1.5 text-emerald-400">
+          <ShieldCheck class="h-4 w-4" />
+          Batch script · JSON output
+        </span>
+      </div>
+      <div class="space-y-3 p-4">
+        <div class="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-slate-100">
+          <div class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap">
+            <span class="text-[#ef4444]">$ </span>maazdb-cli -f json -s report.sql
           </div>
-          <button type="button" data-copy-text="SELECT id, name, price FROM products ORDER BY id;" class="copy-btn inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded border border-white/15 bg-white/5 px-2.5 py-1 text-xs text-slate-300 transition-colors hover:border-[var(--red)] hover:text-white">
+          <button type="button" data-copy-text="maazdb-cli -f json -s report.sql" class="copy-btn inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded border border-white/15 bg-white/5 px-2.5 py-1 text-xs text-slate-300 transition-colors hover:border-[var(--red)] hover:text-white">
             <Copy class="copy-icon h-3.5 w-3.5" />
             <Check class="check-icon hidden h-3.5 w-3.5 text-emerald-400" />
             <span>Copy</span>
           </button>
         </div>
-      </div>
-
-      <div id="hero-sql-output" class="overflow-x-auto rounded-xl border border-white/10 bg-[#0e1422] p-4 text-xs text-slate-300 sm:text-[13px]"></div>
-    </div>
-
-    <div data-term-panel="json" class="term-panel hidden space-y-3">
-      <div class="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-slate-100">
-        <div class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap" data-prompt>
-          <span class="text-[#ef4444]">$ </span>maazdb-cli -f json -s report.sql
-        </div>
-        <button type="button" data-copy-text="maazdb-cli -f json -s report.sql" class="copy-btn inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded border border-white/15 bg-white/5 px-2.5 py-1 text-xs text-slate-300 transition-colors hover:border-[var(--red)] hover:text-white">
-          <Copy class="copy-icon h-3.5 w-3.5" />
-          <Check class="check-icon hidden h-3.5 w-3.5 text-emerald-400" />
-          <span>Copy</span>
-        </button>
-      </div>
-      <div class="overflow-x-auto rounded-xl border border-white/10 bg-[#0e1422] p-4 text-xs sm:text-[13px]">
-        <pre class="text-sky-300">{`[
+        <div class="overflow-x-auto rounded-xl border border-white/10 bg-[#0e1422] p-4 text-xs sm:text-[13px]">
+          <pre class="text-sky-300">{`[
   { "id": 1, "name": "NVMe Shard Node", "price": 450 },
   { "id": 2, "name": "Edge Replica",    "price": 120 },
   { "id": 3, "name": "Telemetry Router","price": 290 }
 ]`}</pre>
+        </div>
       </div>
     </div>
 
-    <div data-term-panel="monitor" class="term-panel hidden space-y-3">
-      <div class="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-slate-100">
-        <div class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap" data-prompt>
-          <span class="text-[#ef4444]">$ </span>maazdb-cli -m
-        </div>
-        <button type="button" data-copy-text="maazdb-cli -m" class="copy-btn inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded border border-white/15 bg-white/5 px-2.5 py-1 text-xs text-slate-300 transition-colors hover:border-[var(--red)] hover:text-white">
-          <Copy class="copy-icon h-3.5 w-3.5" />
-          <Check class="check-icon hidden h-3.5 w-3.5 text-emerald-400" />
-          <span>Copy</span>
-        </button>
+    <!-- -m Monitor -->
+    <div data-term-panel="monitor" class="term-panel hidden">
+      <div class="flex flex-wrap items-center gap-2 border-b border-white/10 px-4 py-2.5 text-xs text-slate-400">
+        <span class="inline-flex items-center gap-1.5 text-emerald-400">
+          <Activity class="h-4 w-4" />
+          TUI monitor · live
+        </span>
       </div>
-      <div class="grid grid-cols-2 gap-3 rounded-xl border border-white/10 bg-[#0e1422] p-4 text-xs">
-        <div class="rounded-lg border border-white/10 bg-black/30 p-3">
-          <div class="text-slate-400">maazdb-server</div>
-          <div class="mt-1.5 text-sm font-semibold text-white">TLS 1.3 · :8888</div>
-          <div class="mt-0.5 text-emerald-400">WAL fsync: 500 ms</div>
+      <div class="space-y-3 p-4">
+        <div class="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-slate-100">
+          <div class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap">
+            <span class="text-[#ef4444]">$ </span>maazdb-cli -m
+          </div>
+          <button type="button" data-copy-text="maazdb-cli -m" class="copy-btn inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded border border-white/15 bg-white/5 px-2.5 py-1 text-xs text-slate-300 transition-colors hover:border-[var(--red)] hover:text-white">
+            <Copy class="copy-icon h-3.5 w-3.5" />
+            <Check class="check-icon hidden h-3.5 w-3.5 text-emerald-400" />
+            <span>Copy</span>
+          </button>
         </div>
-        <div class="rounded-lg border border-white/10 bg-black/30 p-3">
-          <div class="text-slate-400">BufferPoolManager</div>
-          <div class="mt-1.5 text-sm font-semibold text-white">15,000 frames LRU</div>
-          <div class="mt-0.5 text-sky-400">4,096 B ChaCha20 pages</div>
-        </div>
-        <div class="rounded-lg border border-white/10 bg-black/30 p-3">
-          <div class="text-slate-400">Protocol v2.1 Pool</div>
-          <div class="mt-1.5 text-sm font-semibold text-white">16 concurrent / socket</div>
-          <div class="mt-0.5 text-slate-300">0-RTT read-only active</div>
-        </div>
-        <div class="rounded-lg border border-white/10 bg-black/30 p-3">
-          <div class="text-slate-400">Checkpoint Rule</div>
-          <div class="mt-1.5 text-sm font-semibold text-white">&gt; 5s or &gt; 5 MB WAL</div>
-          <div class="mt-0.5 text-rose-400">MVCC lock-free reads</div>
+        <div class="grid grid-cols-2 gap-3 rounded-xl border border-white/10 bg-[#0e1422] p-4 text-xs">
+          <div class="rounded-lg border border-white/10 bg-black/30 p-3">
+            <div class="text-slate-400">maazdb-server</div>
+            <div class="mt-1.5 text-sm font-semibold text-white">TLS 1.3 · :8888</div>
+            <div class="mt-0.5 text-emerald-400">WAL fsync: <span id="m-fsync">500</span> ms</div>
+          </div>
+          <div class="rounded-lg border border-white/10 bg-black/30 p-3">
+            <div class="text-slate-400">BufferPoolManager</div>
+            <div class="mt-1.5 text-sm font-semibold text-white"><span id="m-frames">15,000</span> frames LRU</div>
+            <div class="mt-0.5 text-sky-400">4,096 B ChaCha20 pages</div>
+          </div>
+          <div class="rounded-lg border border-white/10 bg-black/30 p-3">
+            <div class="text-slate-400">Protocol v2.1 Pool</div>
+            <div class="mt-1.5 text-sm font-semibold text-white"><span id="m-pool">16</span> concurrent / socket</div>
+            <div class="mt-0.5 text-slate-300">0-RTT read-only active</div>
+          </div>
+          <div class="rounded-lg border border-white/10 bg-black/30 p-3">
+            <div class="text-slate-400">Checkpoint Rule</div>
+            <div class="mt-1.5 text-sm font-semibold text-white">&gt; 5s or &gt; 5 MB WAL</div>
+            <div class="mt-0.5 text-rose-400">MVCC lock-free reads</div>
+          </div>
         </div>
       </div>
     </div>
@@ -107,82 +123,209 @@ import { Terminal, ShieldCheck, Copy, Check } from '@lucide/astro';
 </div>
 
 <script>
-  const queries = [
+  const pre = document.getElementById('repl-pre') as HTMLPreElement | null;
+  const screen = document.getElementById('repl-screen') as HTMLElement | null;
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Each scene: lines of output, then a command that gets typed char-by-char.
+  // Text markup: {c} = command prompt prefix, {t} = typed text placeholder, {r} = result block (rendered after command finishes)
+  interface Scene {
+    prompt: string;
+    result: string;
+    hint?: string;
+  }
+
+  const scenes: Scene[] = [
     {
-      q: 'SELECT id, name, price FROM products ORDER BY id;',
-      o: `<div class="mb-2.5 flex items-center justify-between text-xs text-slate-400"><span>Query result · FLAG_EARLY_DATA (0x02) · MVCC snapshot</span><span class="text-emerald-400">OK · 3 rows</span></div><pre class="leading-snug text-slate-200">+----+------------------+-------+
+      prompt: 'SELECT id, name, price FROM products ORDER BY id;',
+      result: `Query result · FLAG_EARLY_DATA (0x02) · MVCC snapshot   OK · 3 rows
+
++----+------------------+-------+
 | id | name             | price |
 +----+------------------+-------+
 | 1  | NVMe Shard Node  | 450   |
 | 2  | Edge Replica     | 120   |
 | 3  | Telemetry Router | 290   |
-+----+------------------+-------+</pre>`,
++----+------------------+-------+`,
+      hint: 'Time: 2.13 ms',
     },
     {
-      q: "INSERT INTO products (name, price) VALUES ('ChaCha20 Vault', 290);",
-      o: `<div class="mb-2.5 flex items-center justify-between text-xs text-slate-400"><span>WAL logged (bincode) → MemTable (BTreeMap)</span><span class="text-sky-400">COMMITTED · tx_id=48</span></div><pre class="leading-snug text-slate-200">Inserted 1 row into products (auto_increment id = 4).
-WAL unflushed buffer &lt; 1 MB · fsync scheduled (500 ms).</pre>`,
+      prompt: "INSERT INTO products (name, price) VALUES ('ChaCha20 Vault', 290);",
+      result: `WAL logged (bincode) → MemTable (BTreeMap)   COMMITTED · tx_id=48
+
+INSERT 0 1
+WAL unflushed buffer < 1 MB · fsync scheduled (500 ms).`,
+      hint: 'Time: 0.42 ms',
     },
     {
-      q: 'SELECT COUNT(*) AS total_cnt, AVG(price) AS avg_price FROM products;',
-      o: `<div class="mb-2.5 flex items-center justify-between text-xs text-slate-400"><span>Checkpoint flushed → Columnar .bin (ChaCha20)</span><span class="text-emerald-400">SNAPSHOT OK</span></div><pre class="leading-snug text-slate-200">+-----------+-------------+
+      prompt: '\\l',
+      result: `+-------------------+
+| table_name        |
++-------------------+
+| products          |
+| users             |
++-------------------+
+2 tables`,
+      hint: 'Time: 0.31 ms',
+    },
+    {
+      prompt: 'DESCRIBE products;',
+      result: `+-------+------+-----+
+| field | type | key |
++-------+------+-----+
+| id    | Int  | PRI |
+| name  | Text |     |
+| price | Int  |     |
++-------+------+-----+
+3 columns`,
+      hint: 'Time: 0.24 ms',
+    },
+    {
+      prompt: 'SELECT COUNT(*) AS total_cnt, AVG(price) AS avg_price FROM products;',
+      result: `Checkpoint flushed → Columnar .bin (ChaCha20)   SNAPSHOT OK
+
++-----------+-------------+
 | total_cnt | avg_price   |
 +-----------+-------------+
 | 4         | 287.5       |
-+-----------+-------------+</pre>`,
++-----------+-------------+`,
+      hint: 'Time: 1.88 ms',
     },
   ];
 
-  const cmdEl = document.getElementById('hero-typed-cmd');
-  const outEl = document.getElementById('hero-sql-output');
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const PROMPT = 'maazdb> ';
+  const PROMPT_COLOR = '\x1b[31m';
 
-  if (cmdEl && outEl) {
+  if (pre && screen) {
     if (prefersReduced) {
-      cmdEl.textContent = queries[0].q;
-      outEl.innerHTML = queries[0].o;
+      // Static fallback: show first scene fully typed
+      pre.textContent =
+        `${PROMPT}${scenes[0].prompt}\n` +
+        scenes[0].result +
+        `\n${scenes[0].hint ?? ''}\n\n`;
+      screen.scrollTop = 0;
     } else {
-      let qi = 0;
-      let ci = 0;
-      let mode: 'typing' | 'erasing' = 'typing';
-      const typeMs = 34;
-      const backMs = 16;
-      const holdMs = 2200;
+      let sceneIdx = 0;
+      let charIdx = 0;
+      let phase: 'typing' | 'result' | 'clear' = 'typing';
+      let renderBuf = '';
 
-      const step = (): void => {
-        const item = queries[qi];
-        if (mode === 'typing') {
-          if (ci < item.q.length) {
-            ci++;
-            cmdEl.textContent = item.q.slice(0, ci);
-            window.setTimeout(step, typeMs);
+      // Use textContent (safe) with pre-wrap; coloring the prompt done via a separate node would break typing splits,
+      // so we use DOM composition: static committed lines + active typing line.
+
+      const committed = document.createElement('span');
+      const active = document.createElement('span');
+      active.style.color = 'var(--text)';
+
+      const activePrompt = document.createElement('span');
+      activePrompt.style.color = '#ef4444';
+      activePrompt.style.fontWeight = '600';
+      activePrompt.textContent = PROMPT;
+
+      const activeCmd = document.createElement('span');
+      activeCmd.style.color = '#f1f5f9';
+
+      const cursor = document.createElement('span');
+      cursor.textContent = '▋';
+      cursor.style.color = '#94a3b8';
+      cursor.style.animation = 'cursor-blink 1.1s steps(1) infinite';
+
+      // Layout:
+      //   committed (finished lines, including results of prior scenes)
+      //   activePrompt + activeCmd + cursor
+      //   activeResult (once command typed)
+      const activeResult = document.createElement('span');
+      activeResult.style.display = 'none';
+      activeResult.style.whiteSpace = 'pre';
+      activeResult.style.color = '#cbd5e1';
+
+      pre.appendChild(committed);
+      pre.appendChild(activePrompt);
+      pre.appendChild(activeCmd);
+      pre.appendChild(cursor);
+      pre.appendChild(document.createTextNode('\n'));
+      pre.appendChild(activeResult);
+
+      const typeMs = 28;
+      const backMs = 12;
+      const holdMs = 2400;
+
+      const scrollBottom = (): void => {
+        screen.scrollTop = screen.scrollHeight;
+      };
+
+      const startScene = (): void => {
+        const s = scenes[sceneIdx];
+        activeCmd.textContent = '';
+        activeResult.style.display = 'none';
+        activeResult.textContent = '';
+        cursor.style.display = '';
+        charIdx = 0;
+        phase = 'typing';
+        scrollBottom();
+      };
+
+      const tick = (): void => {
+        const s = scenes[sceneIdx];
+
+        if (phase === 'typing') {
+          if (charIdx < s.prompt.length) {
+            charIdx++;
+            activeCmd.textContent = s.prompt.slice(0, charIdx);
+            scrollBottom();
+            window.setTimeout(tick, typeMs);
           } else {
-            outEl.innerHTML = item.o;
+            // finished typing — show result after brief delay
+            phase = 'result';
             window.setTimeout(() => {
-              mode = 'erasing';
-              step();
-            }, holdMs);
+              cursor.style.display = 'none';
+              activeResult.style.display = 'block';
+              activeResult.textContent =
+                '\n' + s.result + (s.hint ? '\n\n' + s.hint : '') + '\n\n';
+              scrollBottom();
+              window.setTimeout(() => {
+                phase = 'clear';
+                tick();
+              }, holdMs);
+            }, 180);
           }
-        } else {
-          if (ci > 0) {
-            ci--;
-            cmdEl.textContent = item.q.slice(0, ci);
-            window.setTimeout(step, backMs);
-          } else {
-            qi = (qi + 1) % queries.length;
-            mode = 'typing';
-            window.setTimeout(step, 400);
+          return;
+        }
+
+        if (phase === 'clear') {
+          // Commit current scene to "committed" then advance
+          committed.appendChild(document.createTextNode(`${PROMPT}${s.prompt}\n`));
+          committed.appendChild(
+            document.createTextNode(
+              s.result + (s.hint ? '\n\n' + s.hint : '') + '\n\n'
+            )
+          );
+
+          // Trim scrollback to last ~6 scenes if too long
+          sceneIdx++;
+          if (sceneIdx >= scenes.length) {
+            // Small delay, then reset all
+            window.setTimeout(() => {
+              committed.textContent = '';
+              sceneIdx = 0;
+              startScene();
+              tick();
+            }, 900);
+            return;
           }
+          startScene();
+          tick();
         }
       };
 
-      step();
+      startScene();
+      tick();
     }
   }
 
+  // Tabs (unchanged behavior)
   const tabs = document.querySelectorAll<HTMLButtonElement>('[data-term-tab]');
   const panels = document.querySelectorAll<HTMLElement>('[data-term-panel]');
-
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
       const target = tab.dataset.termTab;
@@ -199,6 +342,7 @@ WAL unflushed buffer &lt; 1 MB · fsync scheduled (500 ms).</pre>`,
     });
   });
 
+  // Copy handlers
   document.querySelectorAll<HTMLButtonElement>('.copy-btn').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const val = btn.dataset.copyText;
@@ -216,4 +360,14 @@ WAL unflushed buffer &lt; 1 MB · fsync scheduled (500 ms).</pre>`,
       } catch {}
     });
   });
+
+  // Live-updating monitor
+  const fsyncEl = document.getElementById('m-fsync');
+  const poolEl = document.getElementById('m-pool');
+  if (fsyncEl && poolEl) {
+    window.setInterval(() => {
+      fsyncEl.textContent = String(480 + Math.floor(Math.random() * 40));
+      poolEl.textContent = String(12 + Math.floor(Math.random() * 5));
+    }, 2200);
+  }
 </script>
