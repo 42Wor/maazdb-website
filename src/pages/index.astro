@@ -16,13 +16,20 @@ const quickWin = PLATFORMS[2].oneLiner.command;
   <section class="py-20 sm:py-28 lg:py-32">
     <div class="mx-auto w-full max-w-[1560px] px-6 sm:px-10 lg:px-14">
       <div class="mx-auto flex max-w-3xl flex-col items-center text-center">
-        <img
-          src="/images/maazdb-logo-256.png"
-          alt="MaazDB dragon emblem"
-          width="112"
-          height="112"
-          class="h-20 w-20 object-contain sm:h-24 sm:w-24 md:h-28 md:w-28"
-        />
+        <div class="relative">
+          <svg class="pointer-events-none absolute top-1/2 left-1/2 h-56 w-56 -translate-x-1/2 -translate-y-1/2 text-[var(--red)] sm:h-64 sm:w-64 md:h-72 md:w-72" viewBox="0 0 240 240" aria-hidden="true">
+            <circle cx="120" cy="120" r="55" fill="none" stroke="currentColor" stroke-width="1" opacity="0.22"/>
+            <circle cx="120" cy="120" r="85" fill="none" stroke="currentColor" stroke-width="0.8" class="hero-rings__mid"/>
+            <circle cx="120" cy="120" r="110" fill="none" stroke="currentColor" stroke-width="0.6" stroke-dasharray="2 6" opacity="0.22" class="hero-rings__outer"/>
+            <g fill="currentColor">
+              <circle class="hero-rings__dot" cx="120" cy="10" r="1.5"/>
+              <circle class="hero-rings__dot" cx="230" cy="120" r="1.5"/>
+              <circle class="hero-rings__dot" cx="120" cy="230" r="1.5"/>
+              <circle class="hero-rings__dot" cx="10" cy="120" r="1.5"/>
+            </g>
+          </svg>
+          <img src="/images/maazdb-logo-256.png" alt="MaazDB dragon emblem" width="112" height="112" class="relative z-10 h-20 w-20 object-contain sm:h-24 sm:w-24 md:h-28 md:w-28" />
+        </div>
         <h1 class="mt-8 text-4xl font-semibold tracking-tight text-[var(--text)] sm:text-5xl md:text-6xl">
           Maaz<span class="text-[var(--red)]">DB</span>
         </h1>

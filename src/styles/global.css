@@ -23,6 +23,9 @@
   --blue: #2563eb;
   --blue-soft: rgba(37, 99, 235, 0.08);
   --code-bg: #f1f5f9;
+  --bg-dot: rgba(15, 23, 42, 0.05);
+  --bg-glow: rgba(220, 38, 38, 0.04);
+  --bg-circuit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%2364748b' stroke-width='0.5' opacity='0.16'%3E%3Cpath d='M0 60 H120' stroke-dasharray='3 5'/%3E%3Cpath d='M60 0 V120' stroke-dasharray='3 5'/%3E%3Ccircle cx='60' cy='60' r='2.5' fill='%2364748b' stroke='none'/%3E%3Ccircle cx='0' cy='60' r='1.2' fill='%2364748b' stroke='none' opacity='0.6'/%3E%3Ccircle cx='60' cy='0' r='1.2' fill='%2364748b' stroke='none' opacity='0.6'/%3E%3C/g%3E%3C/svg%3E");
   color-scheme: light;
 }
 
@@ -41,6 +44,9 @@
   --blue: #3b82f6;
   --blue-soft: rgba(59, 130, 246, 0.12);
   --code-bg: #0d111a;
+  --bg-dot: rgba(148, 163, 184, 0.07);
+  --bg-glow: rgba(220, 53, 46, 0.09);
+  --bg-circuit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%2394a3b8' stroke-width='0.5' opacity='0.22'%3E%3Cpath d='M0 60 H120' stroke-dasharray='3 5'/%3E%3Cpath d='M60 0 V120' stroke-dasharray='3 5'/%3E%3Ccircle cx='60' cy='60' r='2.5' fill='%2394a3b8' stroke='none'/%3E%3Ccircle cx='0' cy='60' r='1.2' fill='%2394a3b8' stroke='none' opacity='0.6'/%3E%3Ccircle cx='60' cy='0' r='1.2' fill='%2394a3b8' stroke='none' opacity='0.6'/%3E%3C/g%3E%3C/svg%3E");
   color-scheme: dark;
 }
 
@@ -57,6 +63,11 @@
     display: flex;
     flex-direction: column;
     background-color: var(--bg);
+    background-image:
+      radial-gradient(ellipse 70% 45% at 50% 0%, var(--bg-glow), transparent 70%),
+      var(--bg-circuit);
+    background-size: 100% 800px, 120px 120px;
+    background-repeat: no-repeat, repeat;
     color: var(--text);
     line-height: 1.65;
     overflow-x: clip;
@@ -391,4 +402,79 @@ html {
 
 @media (prefers-reduced-motion: reduce) {
   .flow-dot { animation: none; opacity: 0.6; }
+}
+
+
+/* ================================================================
+   Ambient SVG animations — circuit pulse + hero ring motion
+   ================================================================ */
+
+@keyframes circuit-breathe {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+@keyframes ring-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes ring-breathe {
+  0%, 100% { opacity: 0.14; }
+  50% { opacity: 0.26; }
+}
+
+@keyframes dot-pulse {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.35); }
+}
+
+body {
+  position: relative;
+}
+
+body::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--bg-circuit);
+  background-size: 120px 120px;
+  background-repeat: repeat;
+  pointer-events: none;
+  z-index: 0;
+  animation: circuit-breathe 8s ease-in-out infinite;
+  mask-image: radial-gradient(ellipse 90% 70% at 50% 30%, black 20%, transparent 90%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 30%, black 20%, transparent 90%);
+}
+
+body > * {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-rings__outer {
+  transform-origin: 120px 120px;
+  animation: ring-rotate 60s linear infinite;
+}
+
+.hero-rings__mid {
+  animation: ring-breathe 6s ease-in-out infinite;
+}
+
+.hero-rings__dot {
+  transform-origin: center;
+  animation: dot-pulse 2.4s ease-in-out infinite;
+}
+.hero-rings__dot:nth-child(1) { animation-delay: 0s; }
+.hero-rings__dot:nth-child(2) { animation-delay: 0.6s; }
+.hero-rings__dot:nth-child(3) { animation-delay: 1.2s; }
+.hero-rings__dot:nth-child(4) { animation-delay: 1.8s; }
+
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  .hero-rings__outer,
+  .hero-rings__mid,
+  .hero-rings__dot {
+    animation: none;
+  }
 }
