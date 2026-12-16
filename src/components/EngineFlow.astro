@@ -1,83 +1,1116 @@
 ---
-import { Terminal, Shield, Cpu, FileText, Layers, Save, HardDrive } from '@lucide/astro';
-
-const stages = [
-  { Icon: Terminal,  flow: 'both',  title: 'Client', detail: 'maazdb-cli and the 2.0.0 SDKs open a TLS 1.3 socket per session.' },
-  { Icon: Shield,    flow: 'both',  title: 'TLS 1.3 · Protocol v2.1', detail: '8-byte big-endian frames, up to 16 concurrent queries per socket.' },
-  { Icon: Cpu,       flow: 'both',  title: 'SQLEngine', detail: 'Parses SQL and dispatches through TxManager with monotonic TxIDs.' },
-  { Icon: FileText,  flow: 'write', title: 'WAL · wal.log', detail: 'bincode rows behind an 8-byte length prefix, fsync every 500 ms.' },
-  { Icon: Layers,    flow: 'both',  title: 'MemTable', detail: 'BTreeMap of row_id to Row; MVCC-visible to readers on commit.' },
-  { Icon: Save,      flow: 'write', title: 'Checkpoint', detail: 'Every 5 s or 5 MB of WAL; drains MemTable into columnar pages.' },
-  { Icon: HardDrive, flow: 'both',  title: 'ChaCha20 disk & MVCC reads', detail: '4 KB pages + PrimaryIndex / .sparse; lock-free TxSnapshot readers.' },
-] as const;
+import { Terminal, Shield, Cpu, Layers, KeyRound, FileText, RefreshCw, Database, HardDrive, Play, Pause, RotateCcw, X } from '@lucide/astro';
+import BrandIcon from '@components/BrandIcon.astro';
 ---
 
-<section class="py-14 sm:py-16">
+<section id="architecture" class="bg-[var(--bg)]/72 py-16 backdrop-blur-[2px] sm:py-20">
   <div class="mx-auto w-full max-w-[1560px] px-6 sm:px-10 lg:px-14">
-    <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-      <h2 class="text-2xl font-semibold tracking-tight text-[var(--text)] sm:text-3xl">
-        End-to-end architecture flow
-      </h2>
-      <div class="inline-flex shrink-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1" role="group" aria-label="Architecture path filter">
-        <button type="button" data-flow-mode="all" class="flow-mode-btn cursor-pointer rounded-lg bg-[var(--red)] px-3.5 py-2 text-xs font-medium text-white transition-colors">Full Flow</button>
-        <button type="button" data-flow-mode="write" class="flow-mode-btn cursor-pointer rounded-lg px-3.5 py-2 text-xs font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text)]">Write Path</button>
-        <button type="button" data-flow-mode="read" class="flow-mode-btn cursor-pointer rounded-lg px-3.5 py-2 text-xs font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text)]">MVCC Read</button>
+    <!-- Header + Compact Simulator Controls -->
+    <div class="flex flex-col justify-between gap-5 xl:flex-row xl:items-end">
+      <div>
+        <h2 class="text-2xl font-semibold tracking-tight text-[var(--text)] sm:text-3xl">
+          End-to-end architecture flow
+        </h2>
+        <p class="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
+          Interactive execution simulator grounded in the MaazDB Rust engine. Select an operation or click any subsystem to inspect its behavior.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2" role="toolbar" aria-label="Architecture simulator controls">
+        <button
+          type="button"
+          id="flow-multi-btn"
+          aria-pressed="true"
+          class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--blue)] bg-[var(--blue-soft)] px-3 py-2 font-mono text-xs font-semibold text-[var(--blue)] transition-colors"
+        >
+          <span id="flow-multi-dot" class="h-2 w-2 rounded-full bg-[var(--blue)]"></span>
+          <span>Multi-Client</span>
+        </button>
+
+        <span class="mx-0.5 hidden h-5 w-px bg-[var(--border)] sm:inline-block" aria-hidden="true"></span>
+
+        <button type="button" data-flow-op="insert" class="flow-op-btn inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)]/90 px-3 py-2 font-mono text-xs font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text)]">
+          <span class="h-2 w-2 rounded-full bg-[#22c55e]"></span>
+          <span>INSERT</span>
+        </button>
+        <button type="button" data-flow-op="select" class="flow-op-btn inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)]/90 px-3 py-2 font-mono text-xs font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text)]">
+          <span class="h-2 w-2 rounded-full bg-[#3b82f6]"></span>
+          <span>SELECT</span>
+        </button>
+        <button type="button" data-flow-op="update" class="flow-op-btn inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)]/90 px-3 py-2 font-mono text-xs font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text)]">
+          <span class="h-2 w-2 rounded-full bg-[#eab308]"></span>
+          <span>UPDATE</span>
+        </button>
+        <button type="button" data-flow-op="delete" class="flow-op-btn inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)]/90 px-3 py-2 font-mono text-xs font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text)]">
+          <span class="h-2 w-2 rounded-full bg-[#ef4444]"></span>
+          <span>DELETE</span>
+        </button>
+
+        <span class="mx-0.5 hidden h-5 w-px bg-[var(--border)] sm:inline-block" aria-hidden="true"></span>
+
+        <button
+          type="button"
+          id="flow-auto-btn"
+          aria-pressed="false"
+          class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)]/90 px-3 py-2 font-mono text-xs font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
+        >
+          <span id="flow-auto-dot" class="h-2 w-2 rounded-full bg-[var(--text-subtle)]"></span>
+          <span>Auto Demo</span>
+        </button>
+
+        <button
+          type="button"
+          id="flow-pause-btn"
+          aria-pressed="false"
+          class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)]/90 px-3 py-2 font-mono text-xs font-medium text-[var(--text)] transition-colors hover:border-[var(--border-strong)]"
+        >
+          <Pause id="flow-icon-pause" class="h-3.5 w-3.5" />
+          <Play id="flow-icon-play" class="hidden h-3.5 w-3.5" />
+          <span id="flow-pause-label">Pause</span>
+        </button>
+
+        <button
+          type="button"
+          id="flow-reset-btn"
+          class="hidden cursor-pointer items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)]/90 px-2.5 py-2 font-mono text-xs text-[var(--text-muted)] transition-colors hover:border-[var(--red)] hover:text-[var(--text)]"
+        >
+          <RotateCcw class="h-3.5 w-3.5" />
+          <span>Reset</span>
+        </button>
       </div>
     </div>
 
-    <ol class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {stages.map((s, idx) => {
-        const Icon = s.Icon;
-        return (
-          <li>
-            <div
-              data-flow-node={s.flow}
-              class="flow-card relative h-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-all"
-            >
-              <span class:list={['flow-dot', `flow-dot--${s.flow}`]} style={`--idx: ${idx}`} aria-hidden="true"></span>
-              <div class="flex items-center justify-between">
-                <span class="inline-flex rounded-lg bg-[var(--blue-soft)] p-2 text-[var(--blue)]">
-                  <Icon class="h-4 w-4" />
-                </span>
-                <span class="font-mono text-xs text-[var(--text-subtle)]">0{idx + 1}</span>
+    <!-- Simulator Canvas -->
+    <div class="mt-8 rounded-md border border-[var(--border)] bg-[var(--surface)]/82 p-4 backdrop-blur-md sm:p-6">
+      <!-- Lane & Marker Legend -->
+      <div class="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3 font-mono text-[11px] text-[var(--text-subtle)]">
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+          <span class="inline-flex items-center gap-2">
+            <span class="inline-block h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white/80"></span>
+            <span>Request · 0x20 QUERY</span>
+          </span>
+          <span class="inline-flex items-center gap-2">
+            <span class="inline-block h-2.5 w-2.5 rotate-45 border-2 border-sky-400 bg-[var(--bg)]"></span>
+            <span>Response · 0x02 MSG / 0x03 DATA</span>
+          </span>
+          <span class="inline-flex items-center gap-2">
+            <span class="inline-block h-0.5 w-4 border-t border-dashed border-cyan-400"></span>
+            <span>Async Checkpoint · 500 ms loop</span>
+          </span>
+        </div>
+        <span>Click any subsystem node to inspect</span>
+      </div>
+
+      <div id="flow-stage" class="relative px-6 pt-3 md:px-7">
+        <!-- SVG Connector Tracks -->
+        <svg id="flow-wires" class="pointer-events-none absolute inset-0 z-[2] h-full w-full overflow-visible" aria-hidden="true">
+          <defs>
+            <marker id="flow-arrow-req" viewBox="0 0 8 8" refX="5.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">
+              <path d="M0,1 L7,4 L0,7 Z" fill="#94a3b8" />
+            </marker>
+            <marker id="flow-arrow-res" viewBox="0 0 8 8" refX="5.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">
+              <path d="M0,1 L7,4 L0,7 Z" fill="#38bdf8" />
+            </marker>
+            <marker id="flow-arrow-bg" viewBox="0 0 8 8" refX="5.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">
+              <path d="M0,1 L7,4 L0,7 Z" fill="#06b6d4" />
+            </marker>
+          </defs>
+        </svg>
+
+        <!-- Multi-Client Staggered Packets + Continuous Async Background Packet -->
+        <div id="pkt-m-select-req" class="flow-packet flow-packet--req flow-packet--select" aria-hidden="true"></div>
+        <div id="pkt-m-select-res" class="flow-packet flow-packet--res flow-packet--select flow-packet--delay-b" aria-hidden="true"></div>
+        <div id="pkt-m-insert-req" class="flow-packet flow-packet--req flow-packet--insert flow-packet--delay-c" aria-hidden="true"></div>
+        <div id="pkt-m-insert-res" class="flow-packet flow-packet--res flow-packet--insert flow-packet--delay-d" aria-hidden="true"></div>
+        <div id="pkt-m-update-req" class="flow-packet flow-packet--req flow-packet--update flow-packet--delay-e" aria-hidden="true"></div>
+        <div id="pkt-m-delete-req" class="flow-packet flow-packet--req flow-packet--delete flow-packet--delay-f" aria-hidden="true"></div>
+        <div id="pkt-m-bg-1" class="flow-packet flow-packet--req flow-packet--bg" aria-hidden="true"></div>
+
+        <!-- Single-Operation Step-Synchronized Packet -->
+        <div id="pkt-s-active" class="flow-packet-step hidden" aria-hidden="true"></div>
+
+        <!-- Synchronous Foreground Execution Tier -->
+        <div class="relative z-10 grid grid-cols-1 gap-6 md:grid-cols-12 md:items-center md:gap-8 lg:gap-10">
+          <!-- Region A: Client Ingress & TLS -->
+          <div class="flex flex-col gap-6 md:col-span-4 lg:col-span-3">
+            <button type="button" data-node-id="clients" aria-expanded="false" class="flow-node flow-shape--clients w-full cursor-pointer border border-[var(--border-strong)] bg-[var(--bg)]/90 px-4 py-3 text-left">
+              <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+                <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-subtle)]">Clients</span>
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
               </div>
-              <h3 class="mt-3 text-base font-semibold text-[var(--text)]">{s.title}</h3>
-              <p class="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">{s.detail}</p>
+              <div class="divide-y divide-[var(--border)] font-mono text-[11px] text-[var(--text)]">
+                <div class="flex items-center gap-2 py-1.5">
+                  <Terminal class="h-3.5 w-3.5 text-[#ef4444]" />
+                  <span>maazdb-cli</span>
+                </div>
+                <div class="flex items-center gap-2 py-1.5">
+                  <BrandIcon name="rust" class="h-3.5 w-3.5" />
+                  <span>maazdb-rs · Go</span>
+                </div>
+                <div class="flex items-center gap-2 pt-1.5">
+                  <BrandIcon name="python" class="h-3.5 w-3.5" />
+                  <span>maazdb-py · JS</span>
+                </div>
+              </div>
+            </button>
+
+            <button type="button" data-node-id="tls" aria-expanded="false" class="flow-node flow-shape--prism w-full cursor-pointer border border-[var(--border-strong)] bg-[var(--bg)]/90 px-4 py-3 text-left">
+              <div class="flex items-center gap-3">
+                <Shield class="h-4 w-4 shrink-0 text-[var(--blue)]" />
+                <div class="min-w-0">
+                  <div class="text-sm font-semibold text-[var(--text)]">TLS 1.3 · v2.1</div>
+                  <div class="truncate font-mono text-[11px] text-[var(--text-subtle)]">8B frame · 16-mux · 0x20/0x02/0x03</div>
+                </div>
+              </div>
+            </button>
+          </div>
+
+          <!-- Central Anchor: SQLEngine (3D Cube) -->
+          <div class="flex flex-col justify-center md:col-span-4 lg:col-span-4">
+            <button type="button" data-node-id="engine" aria-expanded="false" class="flow-node flow-shape--cube w-full cursor-pointer border border-[var(--border-strong)] bg-[var(--bg)]/95 px-5 py-5 text-left">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <Cpu class="h-4 w-4 shrink-0 text-[var(--red)]" />
+                  <span class="text-base font-semibold text-[var(--text)]">SQLEngine</span>
+                </div>
+                <span class="font-mono text-[10px] uppercase tracking-wider text-[var(--text-subtle)]">Core</span>
+              </div>
+              <div class="mt-2 font-mono text-xs text-[var(--text-muted)]">TxManager · TxID · row_locks</div>
+            </button>
+          </div>
+
+          <!-- Region B & C: Hot Memory/Index + WAL -->
+          <div class="flex flex-col gap-6 md:col-span-4 lg:col-span-5">
+            <div class="grid gap-5 sm:grid-cols-2">
+              <button type="button" data-node-id="memtable" aria-expanded="false" class="flow-node flow-shape--slab w-full cursor-pointer border border-[var(--border-strong)] bg-[var(--bg)]/90 px-4 py-3 text-left">
+                <div class="flex items-center gap-2.5">
+                  <Layers class="h-4 w-4 shrink-0 text-emerald-500" />
+                  <div class="min-w-0">
+                    <div class="text-sm font-semibold text-[var(--text)]">MemTable</div>
+                    <div class="truncate font-mono text-[11px] text-[var(--text-subtle)]">BTreeMap · xmin/xmax</div>
+                  </div>
+                </div>
+              </button>
+
+              <button type="button" data-node-id="index" aria-expanded="false" class="flow-node flow-shape--index w-full cursor-pointer border border-[var(--border-strong)] bg-[var(--bg)]/90 px-4 py-3 text-left">
+                <div class="flex items-center gap-3">
+                  <span class="flow-shape--diamond inline-flex h-5 w-5 shrink-0 items-center justify-center border border-amber-500/60 bg-amber-500/15">
+                    <KeyRound class="h-3 w-3 -rotate-45 text-amber-500" />
+                  </span>
+                  <div class="min-w-0">
+                    <div class="text-sm font-semibold text-[var(--text)]">PrimaryIndex</div>
+                    <div class="truncate font-mono text-[11px] text-[var(--text-subtle)]">B-Tree PK · .sparse</div>
+                  </div>
+                </div>
+              </button>
             </div>
-          </li>
-        );
-      })}
-    </ol>
+
+            <button type="button" data-node-id="wal" aria-expanded="false" class="flow-node flow-shape--wal w-full cursor-pointer border border-[var(--border-strong)] bg-[var(--bg)]/90 px-5 py-3 text-left">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <FileText class="h-4 w-4 shrink-0 text-[var(--red)]" />
+                  <div>
+                    <div class="text-sm font-semibold text-[var(--text)]">WAL · wal.log</div>
+                    <div class="font-mono text-[11px] text-[var(--text-subtle)]">bincode · 1 MB BufWriter · fsync</div>
+                  </div>
+                </div>
+                <span id="flow-wal-led" class="h-2 w-2 shrink-0 rounded-full bg-[var(--red)]/40 transition-all" title="WAL write activity"></span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Explicit Asynchronous Boundary -->
+        <div class="relative z-10 my-8 flex items-center gap-3">
+          <div class="h-px flex-1 border-t border-dashed border-cyan-500/45"></div>
+          <span class="border border-dashed border-cyan-500/45 bg-[var(--bg)] px-3 py-0.5 font-mono text-[11px] text-cyan-600 dark:text-cyan-400">
+            Async Background Maintenance · 500 ms loop
+          </span>
+          <div class="h-px flex-1 border-t border-dashed border-cyan-500/45"></div>
+        </div>
+
+        <!-- Region D: Asynchronous Checkpoint + BufferPool + ChaCha20 Disk -->
+        <div class="relative z-10 grid grid-cols-1 gap-5 md:grid-cols-12 md:gap-7">
+          <button type="button" data-node-id="checkpoint" aria-expanded="false" class="flow-node flow-shape--worker w-full cursor-pointer border border-dashed border-[var(--border-strong)] bg-[var(--bg)]/80 px-5 py-3 text-left md:col-span-4">
+            <div class="flex items-center gap-3">
+              <RefreshCw class="h-4 w-4 shrink-0 text-cyan-500" />
+              <div class="min-w-0">
+                <div class="text-sm font-semibold text-[var(--text)]">Checkpoint</div>
+                <div class="truncate font-mono text-[11px] text-[var(--text-subtle)]">Async worker · &gt;5s / &gt;5 MB</div>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" data-node-id="bufferpool" aria-expanded="false" class="flow-node flow-shape--pool w-full cursor-pointer border border-[var(--border-strong)] bg-[var(--bg)]/90 px-4 py-3 text-left md:col-span-4">
+            <div class="flex items-center gap-3">
+              <Database class="h-4 w-4 shrink-0 text-[var(--blue)]" />
+              <div class="min-w-0">
+                <div class="text-sm font-semibold text-[var(--text)]">BufferPoolManager</div>
+                <div class="truncate font-mono text-[11px] text-[var(--text-subtle)]">15,000-frame LRU · 4 KB</div>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" data-node-id="disk" aria-expanded="false" class="flow-node flow-shape--disk w-full cursor-pointer border border-[var(--border-strong)] bg-[var(--bg)]/90 px-4 py-3 text-left md:col-span-4">
+            <div class="flex items-center gap-3">
+              <HardDrive class="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
+              <div class="min-w-0">
+                <div class="text-sm font-semibold text-[var(--text)]">ChaCha20 Disk</div>
+                <div class="truncate font-mono text-[11px] text-[var(--text-subtle)]">Columnar .bin · 4 KB pages</div>
+              </div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact Progressive-Disclosure Node Inspector -->
+      <div
+        id="flow-inspector"
+        class="mt-6 hidden rounded-xl border border-[var(--border-strong)] bg-[var(--bg)]/95 p-4 shadow-md"
+        role="region"
+        aria-live="polite"
+      >
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 id="insp-title" class="text-sm font-semibold text-[var(--text)]">Subsystem</h3>
+              <span id="insp-shape" class="rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-subtle)]"></span>
+            </div>
+            <p id="insp-summary" class="mt-1 text-sm text-[var(--text-muted)]"></p>
+          </div>
+          <button
+            type="button"
+            id="insp-close"
+            aria-label="Close subsystem details"
+            class="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-[var(--red)] hover:text-[var(--text)]"
+          >
+            <X class="h-3.5 w-3.5" />
+          </button>
+        </div>
+        <div class="mt-3 grid gap-3 border-t border-[var(--border)] pt-3 md:grid-cols-2">
+          <ul id="insp-facts" class="space-y-1 font-mono text-xs text-[var(--text-muted)]"></ul>
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--surface)]/80 p-3">
+            <div class="font-mono text-[10px] uppercase tracking-wider text-[var(--text-subtle)]">Role in Active Selection</div>
+            <p id="insp-role" class="mt-1 font-mono text-xs text-[var(--text)]"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step-Synchronized Status Caption Bar -->
+      <div class="mt-6 flex flex-col justify-between gap-2 border-t border-[var(--border)] pt-4 sm:flex-row sm:items-center">
+        <div class="flex items-center gap-3">
+          <span id="flow-badge" class="inline-flex shrink-0 items-center rounded-md bg-[var(--blue-soft)] px-2.5 py-1 font-mono text-xs font-semibold text-[var(--blue)]">
+            MULTI-CLIENT
+          </span>
+          <p id="flow-caption" class="font-mono text-xs text-[var(--text-muted)]">
+            Concurrent clients send SELECT, INSERT, UPDATE, and DELETE over TLS 1.3 while background checkpointing runs independently.
+          </p>
+        </div>
+        <span id="flow-packet-tag" class="shrink-0 font-mono text-[11px] text-[var(--text-subtle)]">
+          0x20 QUERY → 0x02 MSG / 0x03 DATA
+        </span>
+      </div>
+    </div>
   </div>
 </section>
 
 <script>
-  const modeBtns = document.querySelectorAll<HTMLButtonElement>('[data-flow-mode]');
-  const flowNodes = document.querySelectorAll<HTMLElement>('[data-flow-node]');
-  const flowDots = document.querySelectorAll<HTMLElement>('.flow-dot');
+  type OpKind = 'insert' | 'select' | 'update' | 'delete';
+  type ModeKind = 'multi' | OpKind;
+  type NodeId = 'clients' | 'tls' | 'engine' | 'memtable' | 'index' | 'wal' | 'checkpoint' | 'bufferpool' | 'disk';
 
-  const setActive = (mode: string): void => {
-    modeBtns.forEach((b) => {
-      const active = b.dataset.flowMode === mode;
-      b.classList.toggle('bg-[var(--red)]', active);
-      b.classList.toggle('text-white', active);
-      b.classList.toggle('text-[var(--text-muted)]', !active);
-    });
-    flowNodes.forEach((node) => {
-      const kind = node.dataset.flowNode;
-      const dim = mode !== 'all' && kind !== 'both' && kind !== mode;
-      node.style.opacity = dim ? '0.3' : '1';
-      node.classList.toggle('border-[var(--red)]', !dim && mode !== 'all');
-    });
-    flowDots.forEach((dot) => {
-      const node = dot.closest('[data-flow-node]');
-      const kind = node?.getAttribute('data-flow-node');
-      const dim = mode !== 'all' && kind !== 'both' && kind !== mode;
-      dot.classList.toggle('flow-dot--dim', dim);
-    });
+  interface Pt {
+    x: number;
+    y: number;
+  }
+
+  interface RouteStep {
+    node: NodeId;
+    lane: 'req' | 'res';
+    caption: string;
+    packetLabel: string;
+  }
+
+  interface OpConfig {
+    label: string;
+    color: string;
+    badgeClass: string;
+    pillActive: string;
+    steps: readonly RouteStep[];
+  }
+
+  interface NodeDoc {
+    title: string;
+    shapeLabel: string;
+    summary: string;
+    facts: readonly string[];
+    roles: Record<ModeKind, string>;
+  }
+
+  const OPS: Record<OpKind, OpConfig> = {
+    insert: {
+      label: 'INSERT',
+      color: '#22c55e',
+      badgeClass: 'bg-emerald-500/15 text-emerald-500 dark:text-emerald-400',
+      pillActive: 'border-emerald-500/50 bg-emerald-500/15 text-emerald-500 dark:text-emerald-400 font-semibold',
+      steps: [
+        { node: 'clients', lane: 'req', packetLabel: '0x20 QUERY · Outbound', caption: '1/9 Clients dispatch INSERT statement over TCP_NODELAY socket.' },
+        { node: 'tls', lane: 'req', packetLabel: '0x20 QUERY · TLS 1.3', caption: '2/9 TLS 1.3 Protocol v2.1 reads 8B QUERY frame and acquires Semaphore(16) permit.' },
+        { node: 'engine', lane: 'req', packetLabel: '0x20 QUERY · TxID', caption: '3/9 SQLEngine clears query_cache, begins monotonic TxID, and enters handle_insert().' },
+        { node: 'index', lane: 'req', packetLabel: '0x20 QUERY · PK/FK', caption: '4/9 PrimaryIndex checks FK & PK uniqueness in chunked BTreeMap and inserts row_id.' },
+        { node: 'wal', lane: 'req', packetLabel: '0x20 QUERY · WAL', caption: '5/9 WAL acquires writer Mutex and appends 8B length + bincode(table, row) to 1 MB BufWriter.' },
+        { node: 'memtable', lane: 'req', packetLabel: '0x20 QUERY · MemTable', caption: '6/9 MemTable inserts Row(xmin=tx_id) into BTreeMap and commit_tx() completes write.' },
+        { node: 'engine', lane: 'res', packetLabel: '0x02 MSG · Commit', caption: '7/9 SQLEngine sends ExecResult::Message("Inserted N rows") to mpsc(100) writer.' },
+        { node: 'tls', lane: 'res', packetLabel: '0x02 MSG · Return', caption: '8/9 TLS 1.3 returns PACKET_MSG (0x02) to Clients; Checkpoint runs async later.' },
+        { node: 'clients', lane: 'res', packetLabel: '0x02 MSG · Delivered', caption: '9/9 Clients receive 0x02 MSG confirmation (foreground INSERT complete).' },
+      ],
+    },
+    select: {
+      label: 'SELECT',
+      color: '#3b82f6',
+      badgeClass: 'bg-blue-500/15 text-blue-500 dark:text-blue-400',
+      pillActive: 'border-blue-500/50 bg-blue-500/15 text-blue-500 dark:text-blue-400 font-semibold',
+      steps: [
+        { node: 'clients', lane: 'req', packetLabel: '0x20 (0x02 0-RTT)', caption: '1/10 Clients send read-only SELECT tagged with FLAG_EARLY_DATA (0x02).' },
+        { node: 'tls', lane: 'req', packetLabel: '0x20 · is_mutating()', caption: '2/10 TLS 1.3 validates read-only safety via is_mutating() and dispatches worker.' },
+        { node: 'engine', lane: 'req', packetLabel: '0x20 · TxSnapshot', caption: '3/10 SQLEngine creates lock-free TxSnapshot(tx_id, active_ids) with zero row locks.' },
+        { node: 'memtable', lane: 'req', packetLabel: '0x20 · is_visible()', caption: '4/10 MemTable filters in-memory rows using pure snapshot.is_visible(row).' },
+        { node: 'index', lane: 'req', packetLabel: '0x20 · PrimaryIndex', caption: '5/10 PrimaryIndex resolves PK fast-path or filters out stale deleted disk row IDs.' },
+        { node: 'bufferpool', lane: 'req', packetLabel: '0x20 · LRU Pool', caption: '6/10 BufferPoolManager (15,000-frame LRU) serves hot 4 KB column pages.' },
+        { node: 'disk', lane: 'req', packetLabel: '0x20 · ChaCha20', caption: '7/10 On cache miss, ColumnStore decrypts 4,096 B pages (12B nonce); WAL untouched.' },
+        { node: 'engine', lane: 'res', packetLabel: '0x03 DATA · Merge', caption: '8/10 SQLEngine merges disk + MemTable rows into JSON table payload (PACKET_DATA).' },
+        { node: 'tls', lane: 'res', packetLabel: '0x03 DATA · Return', caption: '9/10 TLS 1.3 mpsc(100) writer streams PACKET_DATA (0x03) back to Clients.' },
+        { node: 'clients', lane: 'res', packetLabel: '0x03 DATA · Delivered', caption: '10/10 Clients receive PACKET_DATA (0x03) query result rows.' },
+      ],
+    },
+    update: {
+      label: 'UPDATE',
+      color: '#eab308',
+      badgeClass: 'bg-amber-500/15 text-amber-500 dark:text-amber-400',
+      pillActive: 'border-amber-500/50 bg-amber-500/15 text-amber-500 dark:text-amber-400 font-semibold',
+      steps: [
+        { node: 'clients', lane: 'req', packetLabel: '0x20 QUERY · Outbound', caption: '1/8 Clients send UPDATE ... SET ... WHERE ... over TLS 1.3.' },
+        { node: 'tls', lane: 'req', packetLabel: '0x20 QUERY · TLS 1.3', caption: '2/8 TLS 1.3 reads 8B QUERY frame and acquires Semaphore(16) permit.' },
+        { node: 'engine', lane: 'req', packetLabel: '0x20 · row_locks', caption: '3/8 SQLEngine targets rows and calls acquire_row_lock(row_id, tx_id) via Mutex.' },
+        { node: 'memtable', lane: 'req', packetLabel: '0x20 · xmax CAS', caption: '4/8 MemTable marks old row xmax via atomic CAS and inserts new Row(xmin=tx_id).' },
+        { node: 'wal', lane: 'req', packetLabel: '0x20 · WAL Mutex', caption: '5/8 WAL logs both tombstoned old row and new row before commit_tx() frees row_locks.' },
+        { node: 'engine', lane: 'res', packetLabel: '0x02 MSG · Commit', caption: '6/8 SQLEngine emits "Query OK. N rows updated." (0x02 MSG).' },
+        { node: 'tls', lane: 'res', packetLabel: '0x02 MSG · Return', caption: '7/8 TLS 1.3 returns PACKET_MSG (0x02) to Clients; Checkpoint runs later.' },
+        { node: 'clients', lane: 'res', packetLabel: '0x02 MSG · Delivered', caption: '8/8 Clients receive 0x02 MSG update confirmation.' },
+      ],
+    },
+    delete: {
+      label: 'DELETE',
+      color: '#ef4444',
+      badgeClass: 'bg-red-500/15 text-red-500 dark:text-red-400',
+      pillActive: 'border-red-500/50 bg-red-500/15 text-red-500 dark:text-red-400 font-semibold',
+      steps: [
+        { node: 'clients', lane: 'req', packetLabel: '0x20 QUERY · Outbound', caption: '1/9 Clients send DELETE FROM ... WHERE ... over TLS 1.3.' },
+        { node: 'tls', lane: 'req', packetLabel: '0x20 QUERY · TLS 1.3', caption: '2/9 TLS 1.3 frames 0x20 QUERY and enters SQLEngine::execute().' },
+        { node: 'engine', lane: 'req', packetLabel: '0x20 · row_locks', caption: '3/9 SQLEngine scans targets and acquires row_locks (Mutex) per matched row_id.' },
+        { node: 'index', lane: 'req', packetLabel: '0x20 · remove_key', caption: '4/9 PrimaryIndex removes deleted PK from chunked BTreeMap to prevent resurrection.' },
+        { node: 'memtable', lane: 'req', packetLabel: '0x20 · xmax CAS', caption: '5/9 MemTable marks row xmax = tx_id so MVCC snapshots hide the deleted row.' },
+        { node: 'wal', lane: 'req', packetLabel: '0x20 · WAL Mutex', caption: '6/9 WAL logs deletion entry under Mutex and commit_tx() releases row_locks.' },
+        { node: 'engine', lane: 'res', packetLabel: '0x02 MSG · Commit', caption: '7/9 SQLEngine emits "Query OK. N rows deleted." (0x02 MSG).' },
+        { node: 'tls', lane: 'res', packetLabel: '0x02 MSG · Return', caption: '8/9 TLS 1.3 delivers PACKET_MSG (0x02) back to Clients.' },
+        { node: 'clients', lane: 'res', packetLabel: '0x02 MSG · Delivered', caption: '9/9 Clients receive 0x02 MSG deletion confirmation.' },
+      ],
+    },
   };
 
-  modeBtns.forEach((btn) => {
-    btn.addEventListener('click', () => setActive(btn.dataset.flowMode || 'all'));
-  });
+  const NODE_DOCS: Record<NodeId, NodeDoc> = {
+    clients: {
+      title: 'Clients (CLI & 2.0.0 SDKs)',
+      shapeLabel: 'Client Ingress',
+      summary: 'Official CLI and Rust, Python, Go, and Node.js drivers send SQL over persistent TLS 1.3 sockets.',
+      facts: [
+        'TCP_NODELAY enabled per accepted connection.',
+        'Drivers authenticate via 32B nonce HMAC-SHA256 + Argon2id.',
+        'Read-only SELECT queries may set FLAG_EARLY_DATA (0x02).',
+      ],
+      roles: {
+        multi: 'Multiple clients send interleaved SELECT, INSERT, UPDATE, and DELETE frames.',
+        insert: 'Sends INSERT (0x20) and receives "Inserted N rows" (0x02 MSG).',
+        select: 'Sends SELECT (0x20 + 0x02) and receives JSON table payload (0x03 DATA).',
+        update: 'Sends UPDATE (0x20) and receives "Query OK. N rows updated." (0x02 MSG).',
+        delete: 'Sends DELETE (0x20) and receives "Query OK. N rows deleted." (0x02 MSG).',
+      },
+    },
+    tls: {
+      title: 'TLS 1.3 · Protocol v2.1',
+      shapeLabel: 'Chamfered Security Prism',
+      summary: 'Terminates rustls TLS 1.3, parses 8-byte binary frames, and multiplexes requests and responses.',
+      facts: [
+        '8-byte BE header (ptype, flags, req_id, payload_len), 10 MB max payload.',
+        'Application-level Semaphore(16) bounds concurrent queries per socket.',
+        'Dedicated mpsc(100) writer prevents head-of-line response blocking.',
+      ],
+      roles: {
+        multi: 'Dispatches up to 16 concurrent queries per socket to spawn_blocking workers.',
+        insert: 'Forwards 0x20 QUERY to SQLEngine and returns 0x02 MSG.',
+        select: 'Enforces is_mutating() on 0x02 FLAG_EARLY_DATA and returns 0x03 DATA.',
+        update: 'Frames 0x20 UPDATE and returns 0x02 MSG status.',
+        delete: 'Frames 0x20 DELETE and returns 0x02 MSG status.',
+      },
+    },
+    engine: {
+      title: 'SQLEngine & TransactionManager',
+      shapeLabel: 'Central 3D Cube',
+      summary: 'Parses SQL, coordinates database RwLock access, assigns monotonic TxIDs, and manages row locks.',
+      facts: [
+        'Assigns monotonic TxID (AtomicU64) and creates TxSnapshot from active_txs.',
+        'Clears query_cache under write lock on Insert, Update, Delete, or DDL.',
+        'acquire_row_lock() uses row_locks Mutex; commit_tx() releases locks.',
+      ],
+      roles: {
+        multi: 'Coordinates concurrent TxSnapshots while serializing conflicting row_locks.',
+        insert: 'Begins TxID, dispatches handle_insert(), and commits TxID.',
+        select: 'Creates lightweight TxSnapshot(tx_id, active_ids) with zero row locks.',
+        update: 'Targets rows and acquires row_locks (Mutex) before mutating MemTable & WAL.',
+        delete: 'Acquires row_locks (Mutex), updates PrimaryIndex, and commits TxID.',
+      },
+    },
+    memtable: {
+      title: 'MemTable',
+      shapeLabel: 'Layered Memory Slab',
+      summary: 'In-memory MVCC write buffer storing uncommitted and recently committed row versions per table.',
+      facts: [
+        'RwLock<HashMap<String, Arc<TableData>>> -> RwLock<BTreeMap<u64, Arc<Row>>>.',
+        'Rows carry xmin and AtomicU64 xmax updated via compare_exchange.',
+        'Drained atomically per table during async background Checkpoint.',
+      ],
+      roles: {
+        multi: 'Receives mutations while serving concurrent MVCC snapshots.',
+        insert: 'mem.insert() stores Row(xmin=tx_id) in BTreeMap after WAL append.',
+        select: 'Filters in-memory rows using pure lock-free snapshot.is_visible(row).',
+        update: 'mark_delete() sets xmax via CAS on old row and inserts new Row(xmin=tx_id).',
+        delete: 'mark_delete() sets xmax = tx_id so subsequent snapshots hide the row.',
+      },
+    },
+    index: {
+      title: 'PrimaryIndex & Sparse Index',
+      shapeLabel: 'Diamond Index Marker',
+      summary: 'Chunked BTreeMap primary-key index and 1,000-row .sparse offset checkpoints for fast lookups.',
+      facts: [
+        'IndexStore holds 16-chunk LruCache × 20,000 keys (320,000 keys max in RAM).',
+        'Uses RwLock on root_map and individual IndexChunks.',
+        '.sparse records (row_idx, byte_offset) every 1,000 checkpointed rows.',
+      ],
+      roles: {
+        multi: 'Serves concurrent PK reads under RwLock::read() and serializes PK writes.',
+        insert: 'Checks FK & PK uniqueness and inserts (pk -> physical_row_id).',
+        select: 'Provides PK fast-path lookup and filters stale disk row IDs.',
+        update: 'Updates PK mapping only if the primary-key column value changes.',
+        delete: 'Removes deleted PK via remove_key() to prevent disk resurrection.',
+      },
+    },
+    wal: {
+      title: 'WAL · wal.log',
+      shapeLabel: 'Log Cylinder',
+      summary: 'Append-first durability log recording row mutations before MemTable visibility is committed.',
+      facts: [
+        'Protected by Mutex<Option<BufWriter<File>>> with 1 MB buffer capacity.',
+        'Writes 8-byte BE length prefix followed by bincode (table, row).',
+        'Auto-flushes to OS above 1 MB; background thread runs sync_all() every 500 ms.',
+      ],
+      roles: {
+        multi: 'Serializes foreground mutation writes under Mutex without blocking SELECT.',
+        insert: 'wal.log_insert() appends new row before mem.insert() completes.',
+        select: 'Bypassed completely — SELECT never reads or locks wal.log.',
+        update: 'Logs both tombstoned old_row and new_row under WAL Mutex.',
+        delete: 'Logs deletion record under WAL Mutex before commit_tx().',
+      },
+    },
+    checkpoint: {
+      title: 'Background Checkpoint',
+      shapeLabel: 'Hexagonal Async Worker',
+      summary: 'Dedicated background std::thread::spawn loop persisting MemTable rows and truncating wal.log.',
+      facts: [
+        'Wakes every 500 ms to call wal.fsync() across loaded databases.',
+        'Triggers internal_checkpoint() when > 5 seconds elapsed OR wal.log > 5 MB.',
+        'Calls wal.truncate() only after disk pages and PrimaryIndex are flushed.',
+      ],
+      roles: {
+        multi: 'Runs asynchronously on its 500 ms timer without blocking foreground clients.',
+        insert: 'Does NOT run synchronously during INSERT; flushes MemTable asynchronously later.',
+        select: 'Does not participate in SELECT foreground query path.',
+        update: 'Eventually flushes committed row versions to columnar .bin files.',
+        delete: 'Eventually drains and compacts deleted versions and truncates wal.log.',
+      },
+    },
+    bufferpool: {
+      title: 'BufferPoolManager',
+      shapeLabel: 'Stacked Memory Block',
+      summary: 'In-memory LRU page cache buffering 4,096-byte decrypted column pages between disk and queries.',
+      facts: [
+        '15,000-page LRU capacity (LruCache + page_table Mutex).',
+        'Flushes dirty victim pages on eviction and purges idle pages after 60 seconds.',
+        'Decryption occurs on disk read; pages stay unpinned after column reads.',
+      ],
+      roles: {
+        multi: 'Serves concurrent disk reads for SELECT while receiving checkpoint flushes.',
+        insert: 'Not accessed on synchronous INSERT foreground path.',
+        select: 'Serves cached 4 KB column pages or fetches missing pages from disk.',
+        update: 'Provides O(1) point-lookup column pages when targeting disk rows.',
+        delete: 'Provides O(1) point-lookup column values when targeting disk rows.',
+      },
+    },
+    disk: {
+      title: 'ChaCha20 Columnar Disk',
+      shapeLabel: 'Layered Storage Platter',
+      summary: 'Column-oriented <col>.bin files organized into 4,096-byte encrypted pages with per-page nonces.',
+      facts: [
+        'Each 4,096 B page reserves 12 bytes for a random ChaCha20 nonce + 4,084 B data.',
+        'ColumnStore encrypts/decrypts in place on write_page() and read_page().',
+        'PrimaryIndex metadata persists in primary_meta.idx and index/root.idx.',
+      ],
+      roles: {
+        multi: 'Persists checkpointed columns and serves cold page reads to BufferPoolManager.',
+        insert: 'Written asynchronously later during background Checkpoint (not sync INSERT).',
+        select: 'Decrypted on cache miss into BufferPoolManager for vectorized or PK reads.',
+        update: 'Read on demand if target row was already checkpointed to disk.',
+        delete: 'Read on demand if target row was already checkpointed to disk.',
+      },
+    },
+  };
+
+  const OP_ORDER: readonly OpKind[] = ['insert', 'select', 'update', 'delete'];
+  const stage = document.getElementById('flow-stage');
+  const wiresSvg = document.getElementById('flow-wires') as SVGSVGElement | null;
+  const multiBtn = document.getElementById('flow-multi-btn');
+  const multiDot = document.getElementById('flow-multi-dot');
+  const opBtns = document.querySelectorAll<HTMLButtonElement>('[data-flow-op]');
+  const autoBtn = document.getElementById('flow-auto-btn');
+  const autoDot = document.getElementById('flow-auto-dot');
+  const pauseBtn = document.getElementById('flow-pause-btn');
+  const pauseIcon = document.getElementById('flow-icon-pause');
+  const playIcon = document.getElementById('flow-icon-play');
+  const pauseLabel = document.getElementById('flow-pause-label');
+  const resetBtn = document.getElementById('flow-reset-btn');
+  const nodeEls = document.querySelectorAll<HTMLButtonElement>('[data-node-id]');
+  const walLed = document.getElementById('flow-wal-led');
+  const badge = document.getElementById('flow-badge');
+  const caption = document.getElementById('flow-caption');
+  const packetTag = document.getElementById('flow-packet-tag');
+
+  const inspector = document.getElementById('flow-inspector');
+  const inspTitle = document.getElementById('insp-title');
+  const inspShape = document.getElementById('insp-shape');
+  const inspSummary = document.getElementById('insp-summary');
+  const inspFacts = document.getElementById('insp-facts');
+  const inspRole = document.getElementById('insp-role');
+  const inspClose = document.getElementById('insp-close');
+
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const supportsOffsetPath = typeof CSS !== 'undefined' && CSS.supports('offset-path', 'path("M 0 0 L 10 10")');
+
+  const multiPkts = {
+    selectReq: document.getElementById('pkt-m-select-req'),
+    selectRes: document.getElementById('pkt-m-select-res'),
+    insertReq: document.getElementById('pkt-m-insert-req'),
+    insertRes: document.getElementById('pkt-m-insert-res'),
+    updateReq: document.getElementById('pkt-m-update-req'),
+    deleteReq: document.getElementById('pkt-m-delete-req'),
+    bg1: document.getElementById('pkt-m-bg-1'),
+  };
+  const singleStepPkt = document.getElementById('pkt-s-active');
+
+  if (
+    stage && wiresSvg && multiBtn && multiDot && autoBtn && autoDot &&
+    pauseBtn && pauseIcon && playIcon && pauseLabel && resetBtn &&
+    badge && caption && packetTag && inspector && inspTitle &&
+    inspShape && inspSummary && inspFacts && inspRole && inspClose
+  ) {
+    let mode: ModeKind = 'multi';
+    let autoDemo = false;
+    let paused = false;
+    let isVisible = true;
+    let selectedNode: NodeId | null = null;
+    let stepTimer: number | undefined;
+    let activeStepIdx = 0;
+
+    interface Box {
+      left: number;
+      right: number;
+      top: number;
+      bottom: number;
+      cx: number;
+      cy: number;
+    }
+
+    const getBox = (id: NodeId): Box | null => {
+      const el = stage.querySelector<HTMLElement>(`[data-node-id="${id}"]`);
+      if (!el) return null;
+      const sr = stage.getBoundingClientRect();
+      const er = el.getBoundingClientRect();
+      return {
+        left: Math.round(er.left - sr.left),
+        right: Math.round(er.right - sr.left),
+        top: Math.round(er.top - sr.top),
+        bottom: Math.round(er.bottom - sr.top),
+        cx: Math.round(er.left - sr.left + er.width / 2),
+        cy: Math.round(er.top - sr.top + er.height / 2),
+      };
+    };
+
+    const isMobileLayout = (): boolean => window.innerWidth < 768;
+
+    const toSvgPath = (pts: readonly Pt[]): string => {
+      if (pts.length < 2) return '';
+      return pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
+    };
+
+    const concatPath = (segs: readonly string[]): string => {
+      const valid = segs.filter((s) => s.length > 0);
+      if (valid.length === 0) return '';
+      return valid
+        .map((seg, idx) => (idx === 0 ? seg : seg.replace(/^M\s+/, 'L ')))
+        .join(' ');
+    };
+
+    const buildEdge = (from: NodeId, to: NodeId, lane: 'req' | 'res' | 'bg'): string => {
+      const a = getBox(from);
+      const b = getBox(to);
+      if (!a || !b) return '';
+
+      if (isMobileLayout()) {
+        const sr = stage.getBoundingClientRect();
+        const railX = lane === 'res' ? Math.round(sr.width - 10) : 10;
+        const fx = lane === 'res' ? a.right + 2 : a.left - 2;
+        const tx = lane === 'res' ? b.right + 4 : b.left - 4;
+        const y1 = a.cy + (lane === 'res' ? 6 : -6);
+        const y2 = b.cy + (lane === 'res' ? 6 : -6);
+        return toSvgPath([{ x: fx, y: y1 }, { x: railX, y: y1 }, { x: railX, y: y2 }, { x: tx, y: y2 }]);
+      }
+
+      if (from === 'clients' && to === 'tls' && lane === 'req') {
+        return toSvgPath([{ x: a.cx - 20, y: a.bottom + 2 }, { x: b.cx - 20, y: b.top - 4 }]);
+      }
+      if (from === 'tls' && to === 'clients' && lane === 'res') {
+        const gutterX = Math.max(6, a.left - 14);
+        return toSvgPath([
+          { x: a.left - 2, y: a.cy + 12 },
+          { x: gutterX, y: a.cy + 12 },
+          { x: gutterX, y: b.cy + 14 },
+          { x: b.left - 4, y: b.cy + 14 },
+        ]);
+      }
+      if (from === 'tls' && to === 'engine' && lane === 'req') {
+        return toSvgPath([{ x: a.right + 2, y: a.cy - 14 }, { x: b.left - 4, y: b.cy - 22 }]);
+      }
+      if (from === 'engine' && to === 'tls' && lane === 'res') {
+        return toSvgPath([{ x: a.left - 2, y: a.cy + 26 }, { x: b.right + 4, y: b.cy + 16 }]);
+      }
+      if (from === 'engine' && to === 'index' && lane === 'req') {
+        const memBox = getBox('memtable');
+        const topY = Math.max(4, (memBox ? memBox.top : b.top) - 14);
+        return toSvgPath([
+          { x: a.cx + 28, y: a.top - 2 },
+          { x: a.cx + 28, y: topY },
+          { x: b.cx, y: topY },
+          { x: b.cx, y: b.top - 4 },
+        ]);
+      }
+      if (from === 'engine' && to === 'memtable' && lane === 'req') {
+        return toSvgPath([{ x: a.right + 2, y: a.cy - 20 }, { x: b.left - 4, y: b.cy - 6 }]);
+      }
+      if (from === 'engine' && to === 'wal' && lane === 'req') {
+        return toSvgPath([{ x: a.right + 2, y: a.cy + 2 }, { x: b.left - 4, y: b.cy - 10 }]);
+      }
+      if ((from === 'memtable' || from === 'wal' || from === 'bufferpool') && to === 'engine' && lane === 'res') {
+        const xMid = Math.round((a.left + b.right) / 2);
+        return toSvgPath([
+          { x: a.left - 2, y: a.cy + 16 },
+          { x: xMid, y: a.cy + 16 },
+          { x: xMid, y: b.cy + 28 },
+          { x: b.right + 4, y: b.cy + 28 },
+        ]);
+      }
+      if (from === 'engine' && to === 'bufferpool' && lane === 'req') {
+        return toSvgPath([{ x: a.cx + 10, y: a.bottom + 2 }, { x: b.cx - 10, y: b.top - 4 }]);
+      }
+      if (from === 'bufferpool' && to === 'disk') {
+        return toSvgPath([{ x: a.right + 2, y: a.cy }, { x: b.left - 4, y: b.cy }]);
+      }
+      if (from === 'checkpoint' && to === 'bufferpool') {
+        return toSvgPath([{ x: a.right + 2, y: a.cy }, { x: b.left - 4, y: b.cy }]);
+      }
+      if (from === 'memtable' && to === 'checkpoint') {
+        const walBox = getBox('wal');
+        const gutterX = walBox ? walBox.left - 18 : Math.round((a.left + b.right) / 2);
+        const yMid = Math.round(((walBox ? walBox.bottom : a.bottom) + b.top) / 2);
+        return toSvgPath([
+          { x: a.left - 2, y: a.cy + 14 },
+          { x: gutterX, y: a.cy + 14 },
+          { x: gutterX, y: yMid },
+          { x: b.cx, y: yMid },
+          { x: b.cx, y: b.top - 4 },
+        ]);
+      }
+
+      if (Math.abs(a.cx - b.cx) >= Math.abs(a.cy - b.cy)) {
+        const sx = a.cx < b.cx ? a.right + 2 : a.left - 2;
+        const ex = a.cx < b.cx ? b.left - 4 : b.right + 4;
+        return toSvgPath([{ x: sx, y: a.cy }, { x: ex, y: b.cy }]);
+      }
+      const sy = a.cy < b.cy ? a.bottom + 2 : a.top - 2;
+      const ey = a.cy < b.cy ? b.top - 4 : b.bottom + 4;
+      return toSvgPath([{ x: a.cx, y: sy }, { x: b.cx, y: ey }]);
+    };
+
+    const addWire = (d: string, color: string, opacity: number, width: number, markerId: string, dashed = false): void => {
+      if (!d) return;
+      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p.setAttribute('d', d);
+      p.setAttribute('fill', 'none');
+      p.setAttribute('stroke', color);
+      p.setAttribute('stroke-width', String(width));
+      p.setAttribute('stroke-linecap', 'round');
+      p.setAttribute('stroke-linejoin', 'round');
+      p.setAttribute('opacity', String(opacity));
+      p.setAttribute('marker-end', `url(#${markerId})`);
+      if (dashed) p.setAttribute('stroke-dasharray', '5 5');
+      wiresSvg.appendChild(p);
+    };
+
+    const setMultiOrb = (el: HTMLElement | null, d: string, show: boolean, anchorNode: NodeId, offsetIdx: number): void => {
+      if (!el) return;
+      if (!show || !d || prefersReduced) {
+        el.classList.add('hidden');
+        return;
+      }
+      el.classList.remove('hidden');
+      if (supportsOffsetPath) {
+        el.classList.remove('flow-packet--fallback');
+        el.style.offsetPath = `path("${d}")`;
+        el.style.transform = '';
+      } else {
+        el.classList.add('flow-packet--fallback');
+        el.style.offsetPath = '';
+        const box = getBox(anchorNode);
+        if (box) {
+          el.style.transform = `translate3d(${box.left + 12 + offsetIdx * 16}px, ${box.top - 6}px, 0)`;
+        }
+      }
+    };
+
+    const renderStepState = (): void => {
+      if (mode === 'multi') {
+        singleStepPkt?.classList.add('hidden');
+        nodeEls.forEach((el) => {
+          const nid = el.dataset.nodeId as NodeId;
+          const isSel = selectedNode === nid;
+          el.style.opacity = '1';
+          el.style.borderColor = isSel ? 'var(--blue)' : '';
+          el.style.boxShadow = isSel ? '0 0 0 2px var(--blue)' : '';
+        });
+        return;
+      }
+
+      const op = OPS[mode];
+      const step = op.steps[activeStepIdx % op.steps.length];
+      const routeNodes = new Set<NodeId>(op.steps.map((s) => s.node));
+
+      nodeEls.forEach((el) => {
+        const nid = el.dataset.nodeId as NodeId;
+        const inRoute = routeNodes.has(nid);
+        const isCurrent = step.node === nid;
+        const isSel = selectedNode === nid;
+        const isBgNode = nid === 'checkpoint' || nid === 'bufferpool' || nid === 'disk';
+        el.style.opacity = inRoute ? '1' : isBgNode ? '0.8' : '0.35';
+        el.style.borderColor = isSel ? 'var(--blue)' : isCurrent ? (step.lane === 'res' ? '#38bdf8' : op.color) : '';
+        el.style.boxShadow = isCurrent
+          ? `0 0 0 2px ${step.lane === 'res' ? '#38bdf8' : op.color}`
+          : isSel
+            ? '0 0 0 2px var(--blue)'
+            : '';
+      });
+
+      caption.textContent = step.caption;
+      packetTag.textContent = step.packetLabel;
+
+      const box = getBox(step.node);
+      if (singleStepPkt && box && !prefersReduced) {
+        const isRes = step.lane === 'res';
+        const px = isMobileLayout() ? (isRes ? box.right + 4 : box.left - 14) : box.cx - 6;
+        const py = isMobileLayout() ? box.cy - 6 : (isRes ? box.bottom - 6 : box.top - 6);
+        singleStepPkt.classList.remove('hidden');
+        singleStepPkt.classList.toggle('flow-packet-step--res', isRes);
+        singleStepPkt.style.backgroundColor = isRes ? 'var(--bg)' : op.color;
+        singleStepPkt.style.borderColor = isRes ? '#38bdf8' : '#ffffff';
+        singleStepPkt.style.boxShadow = `0 0 12px 2px ${isRes ? 'rgba(56, 189, 248, 0.7)' : op.color}`;
+        singleStepPkt.style.transform = `translate3d(${px}px, ${py}px, 0)`;
+      } else {
+        singleStepPkt?.classList.add('hidden');
+      }
+    };
+
+    const layoutDiagram = (): void => {
+      while (wiresSvg.lastChild && wiresSvg.lastChild.nodeName !== 'defs') {
+        wiresSvg.removeChild(wiresSvg.lastChild);
+      }
+
+      const isMulti = mode === 'multi';
+      const op = mode === 'multi' ? null : OPS[mode];
+
+      const segClientsTlsReq = buildEdge('clients', 'tls', 'req');
+      const segTlsEngineReq = buildEdge('tls', 'engine', 'req');
+      const segEngineIdx = buildEdge('engine', 'index', 'req');
+      const segEngineMem = buildEdge('engine', 'memtable', 'req');
+      const segEngineWal = buildEdge('engine', 'wal', 'req');
+      const segEnginePool = buildEdge('engine', 'bufferpool', 'req');
+      const segPoolDisk = buildEdge('bufferpool', 'disk', 'req');
+
+      const segMemEngineRes = buildEdge('memtable', 'engine', 'res');
+      const segWalEngineRes = buildEdge('wal', 'engine', 'res');
+      const segPoolEngineRes = buildEdge('bufferpool', 'engine', 'res');
+      const segEngineTlsRes = buildEdge('engine', 'tls', 'res');
+      const segTlsClientsRes = buildEdge('tls', 'clients', 'res');
+
+      const segMemChk = buildEdge('memtable', 'checkpoint', 'bg');
+      const segChkPool = buildEdge('checkpoint', 'bufferpool', 'bg');
+      const segBgFull = concatPath([segMemChk, segChkPool, segPoolDisk]);
+
+      if (isMulti) {
+        addWire(segClientsTlsReq, '#94a3b8', 0.48, 1.7, 'flow-arrow-req');
+        addWire(segTlsEngineReq, '#94a3b8', 0.48, 1.7, 'flow-arrow-req');
+        addWire(segEngineIdx, '#eab308', 0.36, 1.5, 'flow-arrow-req');
+        addWire(segEngineMem, '#22c55e', 0.42, 1.6, 'flow-arrow-req');
+        addWire(segEngineWal, '#ef4444', 0.4, 1.6, 'flow-arrow-req');
+        addWire(segEnginePool, '#3b82f6', 0.4, 1.6, 'flow-arrow-req');
+        addWire(segPoolDisk, '#3b82f6', 0.4, 1.6, 'flow-arrow-req');
+
+        addWire(segMemEngineRes, '#38bdf8', 0.48, 1.6, 'flow-arrow-res');
+        addWire(segEngineTlsRes, '#38bdf8', 0.65, 1.9, 'flow-arrow-res');
+        addWire(segTlsClientsRes, '#38bdf8', 0.65, 1.9, 'flow-arrow-res');
+
+        addWire(segMemChk, '#06b6d4', 0.45, 1.5, 'flow-arrow-bg', true);
+        addWire(segChkPool, '#06b6d4', 0.45, 1.5, 'flow-arrow-bg', true);
+
+        setMultiOrb(multiPkts.selectReq, concatPath([segClientsTlsReq, segTlsEngineReq, segEnginePool, segPoolDisk]), true, 'clients', 0);
+        setMultiOrb(multiPkts.selectRes, concatPath([segPoolEngineRes, segEngineTlsRes, segTlsClientsRes]), true, 'tls', 1);
+        setMultiOrb(multiPkts.insertReq, concatPath([segClientsTlsReq, segTlsEngineReq, segEngineMem]), true, 'clients', 2);
+        setMultiOrb(multiPkts.insertRes, concatPath([segMemEngineRes, segEngineTlsRes, segTlsClientsRes]), true, 'tls', 3);
+        setMultiOrb(multiPkts.updateReq, concatPath([segClientsTlsReq, segTlsEngineReq, segEngineWal]), true, 'clients', 4);
+        setMultiOrb(multiPkts.deleteReq, concatPath([segClientsTlsReq, segTlsEngineReq, segEngineIdx]), true, 'clients', 5);
+        setMultiOrb(multiPkts.bg1, segBgFull, true, 'checkpoint', 0);
+      } else if (op) {
+        Object.entries(multiPkts).forEach(([k, p]) => {
+          if (k === 'bg1') setMultiOrb(p, segBgFull, true, 'checkpoint', 0);
+          else setMultiOrb(p, '', false, 'clients', 0);
+        });
+
+        const showIdx = mode === 'insert' || mode === 'select' || mode === 'delete';
+        const showWal = mode !== 'select';
+        const showPool = mode === 'select';
+
+        addWire(segClientsTlsReq, op.color, 0.85, 2.2, 'flow-arrow-req');
+        addWire(segTlsEngineReq, op.color, 0.85, 2.2, 'flow-arrow-req');
+        if (showIdx) addWire(segEngineIdx, op.color, 0.78, 2.0, 'flow-arrow-req');
+        addWire(segEngineMem, op.color, 0.82, 2.0, 'flow-arrow-req');
+        if (showWal) addWire(segEngineWal, op.color, 0.82, 2.0, 'flow-arrow-req');
+        if (showPool) {
+          addWire(segEnginePool, op.color, 0.82, 2.0, 'flow-arrow-req');
+          addWire(segPoolDisk, op.color, 0.82, 2.0, 'flow-arrow-req');
+        }
+
+        if (mode === 'insert') addWire(segMemEngineRes, '#38bdf8', 0.82, 2.0, 'flow-arrow-res');
+        else if (mode === 'select') addWire(segPoolEngineRes, '#38bdf8', 0.82, 2.0, 'flow-arrow-res');
+        else addWire(segWalEngineRes, '#38bdf8', 0.82, 2.0, 'flow-arrow-res');
+
+        addWire(segEngineTlsRes, '#38bdf8', 0.88, 2.2, 'flow-arrow-res');
+        addWire(segTlsClientsRes, '#38bdf8', 0.88, 2.2, 'flow-arrow-res');
+
+        addWire(segMemChk, '#06b6d4', 0.45, 1.5, 'flow-arrow-bg', true);
+        addWire(segChkPool, '#06b6d4', 0.45, 1.5, 'flow-arrow-bg', true);
+        if (mode !== 'select') addWire(segPoolDisk, '#06b6d4', 0.45, 1.5, 'flow-arrow-bg', true);
+      }
+
+      if (walLed) {
+        const walActive = isMulti || mode !== 'select';
+        walLed.classList.toggle('bg-[#ef4444]', walActive);
+        walLed.classList.toggle('bg-slate-500/30', !walActive);
+      }
+
+      renderStepState();
+    };
+
+    const updateInspector = (): void => {
+      if (!selectedNode) {
+        inspector.classList.add('hidden');
+        nodeEls.forEach((el) => el.setAttribute('aria-expanded', 'false'));
+        return;
+      }
+      const doc = NODE_DOCS[selectedNode];
+      inspTitle.textContent = doc.title;
+      inspShape.textContent = doc.shapeLabel;
+      inspSummary.textContent = doc.summary;
+      inspRole.textContent = doc.roles[mode];
+
+      while (inspFacts.firstChild) inspFacts.removeChild(inspFacts.firstChild);
+      doc.facts.forEach((f) => {
+        const li = document.createElement('li');
+        li.textContent = `• ${f}`;
+        inspFacts.appendChild(li);
+      });
+
+      nodeEls.forEach((el) => el.setAttribute('aria-expanded', el.dataset.nodeId === selectedNode ? 'true' : 'false'));
+      inspector.classList.remove('hidden');
+    };
+
+    const syncControls = (): void => {
+      const isMulti = mode === 'multi';
+      multiBtn.setAttribute('aria-pressed', isMulti ? 'true' : 'false');
+      multiBtn.className = isMulti
+        ? 'inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--blue)] bg-[var(--blue-soft)] px-3 py-2 font-mono text-xs font-semibold text-[var(--blue)] transition-colors'
+        : 'inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)]/90 px-3 py-2 font-mono text-xs font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text)]';
+      multiDot.className = `h-2 w-2 rounded-full ${isMulti ? 'bg-[var(--blue)]' : 'bg-[var(--text-subtle)]'}`;
+
+      opBtns.forEach((btn) => {
+        const k = btn.dataset.flowOp as OpKind;
+        const active = mode === k;
+        btn.className = active
+          ? `flow-op-btn inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-2 font-mono text-xs transition-colors ${OPS[k].pillActive}`
+          : 'flow-op-btn inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)]/90 px-3 py-2 font-mono text-xs font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text)]';
+      });
+
+      autoBtn.setAttribute('aria-pressed', autoDemo ? 'true' : 'false');
+      autoBtn.className = autoDemo
+        ? 'inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-emerald-500/50 bg-emerald-500/15 px-3 py-2 font-mono text-xs font-semibold text-emerald-500 transition-colors dark:text-emerald-400'
+        : 'inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)]/90 px-3 py-2 font-mono text-xs font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text)]';
+      autoDot.className = `h-2 w-2 rounded-full ${autoDemo ? 'bg-emerald-400' : 'bg-[var(--text-subtle)]'}`;
+
+      resetBtn.classList.toggle('hidden', isMulti && !autoDemo && !paused);
+      resetBtn.classList.toggle('inline-flex', !isMulti || autoDemo || paused);
+
+      pauseBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+      pauseIcon.classList.toggle('hidden', paused);
+      playIcon.classList.toggle('hidden', !paused);
+      pauseLabel.textContent = paused ? 'Resume' : 'Pause';
+      stage.classList.toggle('flow-user-paused', paused);
+
+      if (mode === 'multi') {
+        badge.textContent = 'MULTI-CLIENT';
+        badge.className = 'inline-flex shrink-0 items-center rounded-md bg-[var(--blue-soft)] px-2.5 py-1 font-mono text-xs font-semibold text-[var(--blue)]';
+        caption.textContent = 'Concurrent clients send SELECT, INSERT, UPDATE, and DELETE over TLS 1.3 while background checkpointing runs independently.';
+        packetTag.textContent = '0x20 QUERY → 0x02 MSG / 0x03 DATA';
+      } else {
+        const op = OPS[mode];
+        badge.textContent = op.label;
+        badge.className = `inline-flex shrink-0 items-center rounded-md px-2.5 py-1 font-mono text-xs font-semibold ${op.badgeClass}`;
+      }
+
+      if (selectedNode) updateInspector();
+    };
+
+    const scheduleStepLoop = (): void => {
+      if (stepTimer !== undefined) {
+        window.clearTimeout(stepTimer);
+        stepTimer = undefined;
+      }
+      if (paused || prefersReduced || mode === 'multi') return;
+      stepTimer = window.setTimeout(() => {
+        if (paused || !isVisible || document.hidden || mode === 'multi') {
+          scheduleStepLoop();
+          return;
+        }
+        const steps = OPS[mode].steps;
+        if (activeStepIdx + 1 < steps.length) {
+          activeStepIdx++;
+        } else if (autoDemo) {
+          mode = OP_ORDER[(OP_ORDER.indexOf(mode) + 1) % OP_ORDER.length];
+          activeStepIdx = 0;
+          syncControls();
+          layoutDiagram();
+        } else {
+          activeStepIdx = 0;
+        }
+        renderStepState();
+        scheduleStepLoop();
+      }, 950);
+    };
+
+    multiBtn.addEventListener('click', () => {
+      mode = 'multi';
+      autoDemo = false;
+      activeStepIdx = 0;
+      syncControls();
+      layoutDiagram();
+      scheduleStepLoop();
+    });
+
+    opBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const k = btn.dataset.flowOp as OpKind;
+        if (!k || !(k in OPS)) return;
+        mode = k;
+        autoDemo = false;
+        activeStepIdx = 0;
+        syncControls();
+        layoutDiagram();
+        scheduleStepLoop();
+      });
+    });
+
+    autoBtn.addEventListener('click', () => {
+      autoDemo = !autoDemo;
+      if (autoDemo && mode === 'multi') {
+        mode = 'insert';
+        activeStepIdx = 0;
+      }
+      syncControls();
+      layoutDiagram();
+      scheduleStepLoop();
+    });
+
+    pauseBtn.addEventListener('click', () => {
+      paused = !paused;
+      syncControls();
+      renderStepState();
+      scheduleStepLoop();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      mode = 'multi';
+      autoDemo = false;
+      paused = false;
+      selectedNode = null;
+      activeStepIdx = 0;
+      updateInspector();
+      syncControls();
+      layoutDiagram();
+      scheduleStepLoop();
+    });
+
+    nodeEls.forEach((el) => {
+      el.addEventListener('click', () => {
+        const nid = el.dataset.nodeId as NodeId;
+        selectedNode = selectedNode === nid ? null : nid;
+        updateInspector();
+        renderStepState();
+      });
+    });
+
+    inspClose.addEventListener('click', () => {
+      selectedNode = null;
+      updateInspector();
+      renderStepState();
+    });
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries.some((e) => e.isIntersecting);
+        stage.classList.toggle('flow-paused', !isVisible);
+        if (isVisible && !paused && mode !== 'multi' && stepTimer === undefined) {
+          scheduleStepLoop();
+        }
+      },
+      { threshold: 0.05 },
+    );
+    observer.observe(stage);
+
+    window.addEventListener('resize', layoutDiagram, { passive: true });
+    syncControls();
+    layoutDiagram();
+  }
 </script>

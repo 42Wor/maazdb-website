@@ -4,7 +4,6 @@ import {
   siX,
   siInstagram,
   siRust,
-  siPython,
   siGo,
   siNodedotjs,
 } from 'simple-icons';
@@ -31,12 +30,20 @@ interface Props {
 
 const { name, class: className = 'h-4 w-4 shrink-0' } = Astro.props;
 
+const simpleColorClass: Record<string, string> = {
+  github: 'text-[#181717] dark:text-[#f8fafc]',
+  x: 'text-[#0f1419] dark:text-[#f8fafc]',
+  instagram: 'text-[#E4405F]',
+  rust: 'text-[#CE422B] dark:text-[#DEA584]',
+  go: 'text-[#00ADD8]',
+  node: 'text-[#5FA04E]',
+};
+
 const simpleMap = {
   github: siGithub,
   x: siX,
   instagram: siInstagram,
   rust: siRust,
-  python: siPython,
   go: siGo,
   node: siNodedotjs,
 } as const;
@@ -45,17 +52,28 @@ const simple = name in simpleMap ? simpleMap[name as keyof typeof simpleMap] : n
 ---
 
 {simple ? (
-  <svg viewBox="0 0 24 24" fill="currentColor" class={className} aria-hidden="true">
+  <svg viewBox="0 0 24 24" fill="currentColor" class:list={[className, simpleColorClass[name]]} aria-hidden="true">
     <path d={simple.path} />
+  </svg>
+) : name === 'python' ? (
+  <svg viewBox="0 0 24 24" class={className} aria-hidden="true">
+    <path
+      fill="#3776AB"
+      d="M11.914 1C7.35 1 7.64 2.976 7.64 2.976l.005 2.047h4.348v.614H5.92S2.5 5.249 2.5 10.642s2.985 5.206 2.985 5.206h1.781v-2.504s-.096-2.985 2.937-2.985h4.324s2.842.046 2.842-2.747V3.782S17.798 1 11.914 1zm-2.404 1.605a.883.883 0 1 1 0 1.766.883.883 0 0 1 0-1.766z"
+    />
+    <path
+      fill="#FFD43B"
+      d="M12.086 23c4.564 0 4.274-1.976 4.274-1.976l-.005-2.047h-4.348v-.614h6.073s3.42.388 3.42-5.005-2.985-5.206-2.985-5.206h-1.781v2.504s.096 2.985-2.937 2.985H9.473s-2.842-.046-2.842 2.747v3.83S6.202 23 12.086 23zm2.404-1.605a.883.883 0 1 1 0-1.766.883.883 0 0 1 0 1.766z"
+    />
   </svg>
 ) : name === 'huggingface' ? (
   <img src="/images/hf-logo.svg" alt="" class={className} width="16" height="16" loading="lazy" />
 ) : name === 'portfolio' ? (
-  <Globe class={className} aria-hidden="true" />
+  <Globe class:list={[className, 'text-[#2563eb] dark:text-[#60a5fa]']} aria-hidden="true" />
 ) : name === 'portal' ? (
-  <Compass class={className} aria-hidden="true" />
+  <Compass class:list={[className, 'text-[#0284c7] dark:text-[#38bdf8]']} aria-hidden="true" />
 ) : name === 'mail' ? (
-  <Mail class={className} aria-hidden="true" />
+  <Mail class:list={[className, 'text-[#dc2626] dark:text-[#ef4444]']} aria-hidden="true" />
 ) : (
-  <Terminal class={className} aria-hidden="true" />
+  <Terminal class:list={[className, 'text-[#dc2626] dark:text-[#ef4444]']} aria-hidden="true" />
 )}

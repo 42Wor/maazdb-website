@@ -4,18 +4,20 @@ import BrandIcon from '@components/BrandIcon.astro';
 import { Copy, Check, ArrowUpRight, BookOpen } from '@lucide/astro';
 ---
 
-<div class="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
-  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface-elevated)]/60 px-5 py-3.5 sm:px-6">
+<div class="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]/90 shadow-sm backdrop-blur-md">
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface-elevated)]/70 px-5 py-3.5 sm:px-6">
     <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="MaazDB public client tools and SDKs">
       {CLIENT_ECOSYSTEM.map((item, idx) => (
         <button
           type="button"
+          role="tab"
+          aria-selected={idx === 0 ? 'true' : 'false'}
           data-sdk-tab={item.id}
           class:list={[
-            'sdk-tab inline-flex cursor-pointer items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-all',
+            'sdk-tab inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-medium transition-all',
             idx === 0
-              ? 'bg-[var(--red)] text-white shadow-sm'
-              : 'text-[var(--text-muted)] hover:bg-[var(--surface)] hover:text-[var(--text)]',
+              ? 'border-[var(--red)] bg-[var(--surface)] text-[var(--text)] shadow-sm'
+              : 'border-transparent text-[var(--text-muted)] hover:bg-[var(--surface)]/80 hover:text-[var(--text)]',
           ]}
         >
           <BrandIcon name={item.id} class="h-4 w-4" />
@@ -23,13 +25,20 @@ import { Copy, Check, ArrowUpRight, BookOpen } from '@lucide/astro';
         </button>
       ))}
     </div>
-</div>
+  </div>
 
   <div class="p-5 sm:p-7">
     {CLIENT_ECOSYSTEM.map((item, idx) => (
-      <div data-sdk-panel={item.id} class:list={['sdk-panel space-y-4', idx !== 0 && 'hidden']}>
+      <div
+        role="tabpanel"
+        data-sdk-panel={item.id}
+        class:list={['sdk-panel space-y-4', idx !== 0 && 'hidden']}
+      >
         <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div class="flex flex-wrap items-center gap-2.5">
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg)]/80">
+              <BrandIcon name={item.id} class="h-4 w-4" />
+            </span>
             <h3 class="font-mono text-lg font-semibold text-[var(--text)]">{item.packageName}</h3>
             <span class="rounded border border-[var(--border)] bg-[var(--bg)] px-2.5 py-0.5 font-mono text-xs text-[var(--text-muted)]">
               {item.version}
@@ -98,9 +107,12 @@ import { Copy, Check, ArrowUpRight, BookOpen } from '@lucide/astro';
       const id = tab.dataset.sdkTab;
       sdkTabs.forEach((t) => {
         const active = t.dataset.sdkTab === id;
-        t.classList.toggle('bg-[var(--red)]', active);
-        t.classList.toggle('text-white', active);
+        t.setAttribute('aria-selected', active ? 'true' : 'false');
+        t.classList.toggle('border-[var(--red)]', active);
+        t.classList.toggle('bg-[var(--surface)]', active);
+        t.classList.toggle('text-[var(--text)]', active);
         t.classList.toggle('shadow-sm', active);
+        t.classList.toggle('border-transparent', !active);
         t.classList.toggle('text-[var(--text-muted)]', !active);
       });
       sdkPanels.forEach((p) => {
@@ -119,7 +131,7 @@ import { Copy, Check, ArrowUpRight, BookOpen } from '@lucide/astro';
         const kIcon = btn.querySelector('.sdk-check-icon');
         cIcon?.classList.add('hidden');
         kIcon?.classList.remove('hidden');
-        setTimeout(() => {
+        window.setTimeout(() => {
           cIcon?.classList.remove('hidden');
           kIcon?.classList.add('hidden');
         }, 1400);

@@ -170,20 +170,33 @@
   }
 }
 
-/* Conveyor belt marquee for FeatureBelt */
-@keyframes belt-scroll {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+/* Conveyor belt marquee for FeatureBelt (dual opposite belts) */
+@keyframes belt-scroll-fwd {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes belt-scroll-rev {
+  0% { transform: translate3d(-50%, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
 }
 
 .belt-track {
   display: flex;
   width: max-content;
-  animation: belt-scroll 48s linear infinite;
   will-change: transform;
 }
 
-.belt-wrapper:hover .belt-track {
+.belt-track--fwd {
+  animation: belt-scroll-fwd 58s linear infinite;
+}
+
+.belt-track--rev {
+  animation: belt-scroll-rev 64s linear infinite;
+}
+
+.belt-wrapper:hover .belt-track,
+.belt-wrapper:focus-within .belt-track {
   animation-play-state: paused;
 }
 
@@ -191,7 +204,6 @@
   mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
   -webkit-mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
 }
-
 @keyframes cursor-blink {
   50% { opacity: 0; }
 }
@@ -397,7 +409,7 @@ html {
 
 
 /* ================================================================
-   Background system — grid + hero rings + mountain SVG backdrop
+   Background system — clean docs reading + Dragon's Mountain Realm
    ================================================================ */
 
 @keyframes ring-rotate {
@@ -416,75 +428,90 @@ html {
 }
 
 @keyframes mountain-mist-drift {
-  0%, 100% { transform: translateX(-24px); opacity: 0.85; }
-  50% { transform: translateX(24px); opacity: 1; }
+  0%, 100% { transform: translateX(-22px); opacity: 0.72; }
+  50% { transform: translateX(22px); opacity: 0.94; }
+}
+
+@keyframes mountain-cloud-drift {
+  0%, 100% { transform: translateX(-14px); }
+  50% { transform: translateX(14px); }
+}
+
+@keyframes hero-snow-fall {
+  0% {
+    transform: translate3d(0, -16px, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.55;
+  }
+  85% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(18px, 420px, 0);
+    opacity: 0;
+  }
 }
 
 :root {
-  --bg-grid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M48 0H0V48' fill='none' stroke='%2364748b' stroke-width='0.6' opacity='0.34'/%3E%3Cpath d='M24 0V48M0 24H48' stroke='%2364748b' stroke-width='0.3' opacity='0.18'/%3E%3C/svg%3E");
-  --mtn-glow-red-op: 0.08;
-  --mtn-glow-blue-op: 0.07;
-  --mtn-far-top: #cbd5e1;
-  --mtn-far-mid: #e2e8f0;
-  --mtn-far-op: 0.48;
-  --mtn-mid-top: #94a3b8;
-  --mtn-mid-low: #cbd5e1;
-  --mtn-mid-op: 0.34;
-  --mtn-facet: #64748b;
-  --mtn-facet-op: 0.14;
-  --mtn-near-top: #cbd5e1;
-  --mtn-near-mid: #e2e8f0;
-  --mtn-near-op: 0.56;
-  --mtn-ridge-far: #94a3b8;
-  --mtn-ridge-mid: #64748b;
-  --mtn-ridge-near: #94a3b8;
-  --mtn-contour: #64748b;
-  --mtn-contour-op: 0.22;
+  --mtn-sky-mid: #eaf1f7;
+  --mtn-sky-horizon: #dfe9f2;
+  --mtn-dragon-glow: 0.08;
+  --mtn-haze: #e8eff6;
+  --mtn-far-top: #94a3b8;
+  --mtn-far-mid: #cbd5e1;
+  --mtn-rock-peak: #64748b;
+  --mtn-rock-mid: #7e8fa3;
+  --mtn-rock-base: #b4c2d0;
+  --mtn-snow-hi: #ffffff;
+  --mtn-snow-mid: #e8eff5;
+  --mtn-snow-cool: #94a3b8;
+  --mtn-snow-op: 0.94;
+  --mtn-fore-top: #475569;
+  --mtn-fore-low: #64748b;
+  --mtn-emerald-top: #4b7361;
+  --mtn-emerald-mid: #698d7d;
+  --mtn-emerald-op: 0.42;
   --mtn-mist: #ffffff;
-  --mtn-mist-op: 0.65;
-  --mtn-star: #64748b;
-  --mtn-star-op: 0.25;
+  --mtn-mist-op: 0.72;
 }
 
 :root.dark {
-  --bg-grid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M48 0H0V48' fill='none' stroke='%2394a3b8' stroke-width='0.6' opacity='0.42'/%3E%3Cpath d='M24 0V48M0 24H48' stroke='%2394a3b8' stroke-width='0.3' opacity='0.24'/%3E%3C/svg%3E");
-  --mtn-glow-red-op: 0.14;
-  --mtn-glow-blue-op: 0.11;
-  --mtn-far-top: #263147;
-  --mtn-far-mid: #161d2b;
-  --mtn-far-op: 0.65;
-  --mtn-mid-top: #1d2638;
-  --mtn-mid-low: #121824;
-  --mtn-mid-op: 0.85;
-  --mtn-facet: #080b11;
-  --mtn-facet-op: 0.52;
-  --mtn-near-top: #151c29;
-  --mtn-near-mid: #0d111a;
-  --mtn-near-op: 0.94;
-  --mtn-ridge-far: #3b4a66;
-  --mtn-ridge-mid: #4b5d7e;
-  --mtn-ridge-near: #334155;
-  --mtn-contour: #64748b;
-  --mtn-contour-op: 0.28;
-  --mtn-mist: #1e293b;
-  --mtn-mist-op: 0.38;
-  --mtn-star: #cbd5e1;
-  --mtn-star-op: 0.32;
+  --mtn-sky-mid: #0a101d;
+  --mtn-sky-horizon: #111b2d;
+  --mtn-dragon-glow: 0.2;
+  --mtn-haze: #131e30;
+  --mtn-far-top: #253247;
+  --mtn-far-mid: #1a2436;
+  --mtn-rock-peak: #1e293b;
+  --mtn-rock-mid: #151e2c;
+  --mtn-rock-base: #0d131d;
+  --mtn-snow-hi: #f1f5f9;
+  --mtn-snow-mid: #cbd5e1;
+  --mtn-snow-cool: #475569;
+  --mtn-snow-op: 0.7;
+  --mtn-fore-top: #111824;
+  --mtn-fore-low: #0a0f18;
+  --mtn-emerald-top: #0f3629;
+  --mtn-emerald-mid: #082018;
+  --mtn-emerald-op: 0.76;
+  --mtn-mist: #1b2838;
+  --mtn-mist-op: 0.54;
 }
 
 body {
   position: relative;
   background-color: var(--bg);
-  background-image:
-    radial-gradient(ellipse 80% 50% at 50% -10%, var(--bg-glow), transparent 70%),
-    var(--bg-grid);
-  background-size: 100% 900px, 48px 48px;
-  background-repeat: no-repeat, repeat;
-  background-position: 50% 0, 0 0;
   min-height: 100vh;
 }
 
-body > :not(.mountain-bg) {
+body:not(.page-landing) {
+  background-image: radial-gradient(ellipse 70% 28% at 50% -10%, rgba(220, 53, 46, 0.03), transparent 65%);
+  background-repeat: no-repeat;
+}
+
+body.page-landing > :not(.mountain-bg) {
   position: relative;
   z-index: 1;
 }
@@ -496,8 +523,19 @@ body > :not(.mountain-bg) {
   pointer-events: none;
   user-select: none;
   overflow: hidden;
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.72) 40%, #000 72%);
-  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.72) 40%, #000 72%);
+}
+
+.mountain-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--bg) 42%, transparent) 0%,
+    transparent 24%,
+    transparent 76%,
+    color-mix(in srgb, var(--bg) 46%, transparent) 100%
+  );
 }
 
 .mountain-bg__svg {
@@ -507,7 +545,258 @@ body > :not(.mountain-bg) {
 }
 
 .mountain-bg__mist {
-  animation: mountain-mist-drift 22s ease-in-out infinite;
+  animation: mountain-mist-drift 34s ease-in-out infinite;
+}
+
+.mountain-bg__mist--slow {
+  animation-duration: 46s;
+  animation-direction: reverse;
+}
+
+.mountain-bg__cloud {
+  animation: mountain-cloud-drift 52s ease-in-out infinite;
+}
+
+.hero-scrim {
+  position: relative;
+}
+
+.hero-snow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hero-snow__flake {
+  position: absolute;
+  top: 0;
+  width: 3px;
+  height: 3px;
+  border-radius: 9999px;
+  background: var(--mtn-snow-hi);
+  opacity: 0;
+  animation: hero-snow-fall 11s linear infinite;
+}
+
+/* 3D-styled subsystem shapes + two-way request/response packets */
+@keyframes flow-packet-req {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  8% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  90% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+    transform: scale(0.75);
+  }
+}
+
+@keyframes flow-packet-res {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+    transform: rotate(45deg) scale(0.75);
+  }
+  8% {
+    opacity: 1;
+    transform: rotate(45deg) scale(1);
+  }
+  90% {
+    opacity: 1;
+    transform: rotate(45deg) scale(1);
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+    transform: rotate(45deg) scale(0.75);
+  }
+}
+
+@keyframes flow-fallback-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+.flow-node {
+  transition: border-color 200ms ease, box-shadow 200ms ease, opacity 200ms ease, transform 180ms ease;
+}
+
+.flow-node:hover {
+  transform: translateY(-1px);
+}
+
+.flow-shape--clients {
+  box-shadow: 0 3px 0 -1px var(--surface), 0 6px 0 -1px var(--border-strong);
+}
+
+.flow-shape--prism {
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
+}
+
+.flow-shape--cube {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    5px 6px 0 -1px var(--border-strong),
+    0 14px 28px -16px rgba(0, 0, 0, 0.45);
+}
+
+.flow-shape--slab {
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.08),
+    0 4px 0 -1px var(--border-strong);
+}
+
+.flow-shape--index {
+  box-shadow: 3px 4px 0 -1px var(--border-strong);
+}
+
+.flow-shape--diamond {
+  transform: rotate(45deg);
+  border-radius: 0.25rem;
+}
+
+.flow-shape--wal {
+  border-radius: 1.5rem;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.18);
+}
+
+.flow-shape--worker {
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%);
+}
+
+.flow-shape--pool {
+  box-shadow:
+    0 3px 0 -1px var(--surface),
+    0 6px 0 -1px var(--border-strong);
+}
+
+.flow-shape--disk {
+  box-shadow:
+    0 4px 0 -1px var(--surface),
+    0 7px 0 -1px var(--border-strong),
+    0 11px 0 -1px var(--surface),
+    0 14px 0 -1px var(--border-strong);
+}
+
+.flow-packet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 11px;
+  height: 11px;
+  z-index: 15;
+  pointer-events: none;
+  offset-rotate: 0deg;
+  will-change: offset-distance, opacity;
+}
+
+.flow-packet--req {
+  border-radius: 9999px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  animation: flow-packet-req 2.5s linear infinite;
+}
+
+.flow-packet--res {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--bg) !important;
+  border: 2.5px solid #38bdf8;
+  animation: flow-packet-res 2.5s linear infinite;
+}
+
+.flow-packet--fallback {
+  animation: flow-fallback-pulse 1.4s ease-in-out infinite !important;
+}
+
+.flow-packet-step {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  border: 2px solid #ffffff;
+  z-index: 20;
+  pointer-events: none;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease, border-radius 200ms ease;
+}
+
+.flow-packet-step--res {
+  border-radius: 2px;
+  border-width: 2.5px;
+}
+
+.flow-paused .flow-packet,
+.flow-user-paused .flow-packet {
+  animation-play-state: paused;
+}
+
+.flow-packet--select {
+  background: #3b82f6;
+  border-color: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 11px 2px rgba(59, 130, 246, 0.65);
+  animation-duration: 2.5s;
+}
+.flow-packet--select.flow-packet--res {
+  border-color: #38bdf8;
+}
+
+.flow-packet--insert {
+  background: #22c55e;
+  box-shadow: 0 0 11px 2px rgba(34, 197, 94, 0.65);
+  animation-duration: 2.6s;
+}
+.flow-packet--insert.flow-packet--res {
+  border-color: #4ade80;
+}
+
+.flow-packet--update {
+  background: #eab308;
+  box-shadow: 0 0 11px 2px rgba(234, 179, 8, 0.65);
+  animation-duration: 2.7s;
+}
+
+.flow-packet--delete {
+  background: #ef4444;
+  box-shadow: 0 0 11px 2px rgba(239, 68, 68, 0.65);
+  animation-duration: 2.8s;
+}
+
+.flow-packet--bg {
+  background: #06b6d4;
+  box-shadow: 0 0 10px 1px rgba(6, 182, 212, 0.55);
+  animation-duration: 3.6s;
+  animation-delay: -1.1s;
+}
+
+.flow-packet--delay-b { animation-delay: -1.2s; }
+.flow-packet--delay-c { animation-delay: -0.5s; }
+.flow-packet--delay-d { animation-delay: -1.8s; }
+.flow-packet--delay-e { animation-delay: -0.9s; }
+.flow-packet--delay-f { animation-delay: -2.0s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-packet,
+  .flow-packet-step {
+    display: none !important;
+    animation: none !important;
+  }
+  .flow-node:hover {
+    transform: none;
+  }
 }
 
 .hero-rings__outer {
@@ -530,9 +819,15 @@ body > :not(.mountain-bg) {
 
 @media (prefers-reduced-motion: reduce) {
   .mountain-bg__mist,
+  .mountain-bg__mist--slow,
+  .mountain-bg__cloud,
+  .hero-snow__flake,
   .hero-rings__outer,
   .hero-rings__mid,
   .hero-rings__dot {
     animation: none;
+  }
+  .hero-snow {
+    display: none;
   }
 }
