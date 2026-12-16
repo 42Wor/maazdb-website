@@ -1,111 +1,540 @@
 ---
-import { Terminal, ShieldCheck, Copy, Check } from '@lucide/astro';
+import { Terminal, ShieldCheck, ChevronDown } from '@lucide/astro';
 
 const verifiedFlags = [
   { flag: 'maazdb-cli', note: 'Interactive TLS 1.3 SQL REPL' },
-  { flag: '-c / --config', note: 'Interactive connection wizard' },
-  { flag: '-m / --monitor', note: 'Real-time TUI server monitor' },
+  { flag: '-c / --config', note: 'Configuration wizard' },
+  { flag: '-m / --monitor', note: 'Live TUI server monitor' },
   { flag: '-f json|csv|tsv', note: 'Output formatters' },
   { flag: '-s <file>', note: 'Execute SQL script and exit' },
 ] as const;
 ---
 
-<div class="overflow-hidden rounded-2xl border border-[var(--border)] bg-[#0b0f17]/95 text-slate-200 shadow-2xl backdrop-blur-md">
-  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#111726] px-4 py-3">
-    <div class="flex items-center gap-3">
-      <div class="flex items-center gap-1.5">
-        <span class="h-2.5 w-2.5 rounded-full bg-[#dc352e]"></span>
-        <span class="h-2.5 w-2.5 rounded-full bg-slate-500"></span>
-        <span class="h-2.5 w-2.5 rounded-full bg-[#3b82f6]"></span>
-      </div>
-      <div class="flex items-center gap-2 font-mono text-xs text-slate-300">
-        <Terminal class="h-3.5 w-3.5 text-[#dc352e]" />
-        <span>MaazDB CLI v13.6.0 · embedded sdk-cli v2.1</span>
-      </div>
+<div id="cli-terminal-root" class="overflow-hidden rounded-2xl border border-[var(--border)] bg-[#0b0f17]/95 text-slate-200 shadow-2xl backdrop-blur-md">
+  <div class="grid grid-cols-[auto_1fr_auto] items-center border-b border-white/10 bg-[#111726] px-4 py-2.5">
+    <div class="flex items-center gap-2">
+      <span class="h-3 w-3 rounded-full bg-[#ff5f56]"></span>
+      <span class="h-3 w-3 rounded-full bg-[#ffbd2e]"></span>
+      <span class="h-3 w-3 rounded-full bg-[#27c93f]"></span>
     </div>
+    <div class="flex items-center justify-center gap-2 font-mono text-xs text-slate-400">
+      <Terminal class="h-3.5 w-3.5 text-slate-400" />
+      <span>maazdb-cli — v13.6.0</span>
+    </div>
+    <div class="w-12" aria-hidden="true"></div>
+  </div>
 
-    <div class="flex items-center gap-3">
-      <span class="hidden items-center gap-1.5 font-mono text-xs text-emerald-400 sm:inline-flex">
-        <ShieldCheck class="h-4 w-4" />
-        Connected via TLS 1.3
+  <div
+    id="cli-screen"
+    class="h-[440px] overflow-y-auto px-6 py-5 font-mono text-xs leading-relaxed text-slate-300 sm:h-[520px] sm:text-[13px]"
+  >
+    <pre id="cli-output" class="whitespace-pre"></pre>
+  </div>
+
+  <div class="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-[#0e1422] px-5 py-2.5 font-mono text-[11px] text-slate-400">
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <span class="inline-flex items-center gap-1.5 text-emerald-400">
+        <ShieldCheck class="h-3.5 w-3.5" />
+        TLS 1.3 · 127.0.0.1:8888
       </span>
-      <button
-        type="button"
-        data-copy-text="maazdb-cli"
-        class="cli-copy-btn inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded border border-white/15 bg-white/5 px-2.5 py-1 font-mono text-xs text-slate-300 transition-colors hover:border-[var(--red)] hover:text-white"
-      >
-        <Copy class="copy-icon h-3.5 w-3.5" />
-        <Check class="check-icon hidden h-3.5 w-3.5 text-emerald-400" />
-        <span>Copy</span>
-      </button>
+      <span id="cli-rtt-pill" class="inline-flex items-center gap-1.5 text-slate-300">
+        <span id="cli-rtt-dot" class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+        <span id="cli-rtt-text">ready</span>
+      </span>
+      <span>Format: <strong id="cli-stat-fmt" class="font-medium text-slate-200">Table</strong></span>
+      <span>Last: <strong id="cli-stat-last" class="font-medium text-slate-200">0.42 ms</strong></span>
+      <span>Avg: <strong id="cli-stat-avg" class="font-medium text-slate-200">0.42 ms</strong></span>
+      <span>Queries: <strong id="cli-stat-count" class="font-medium text-slate-200">0</strong></span>
     </div>
+    <button
+      type="button"
+      id="cli-flags-toggle"
+      aria-expanded="false"
+      aria-controls="cli-flags-drawer"
+      class="inline-flex cursor-pointer items-center gap-1 rounded border border-white/10 bg-white/5 px-2 py-1 text-[11px] text-slate-300 transition-colors hover:border-white/25 hover:text-white"
+    >
+      <span>Flags</span>
+      <ChevronDown id="cli-flags-chevron" class="h-3.5 w-3.5 rotate-180 transition-transform duration-300" />
+    </button>
   </div>
 
-  <div class="overflow-x-auto px-5 py-4 font-mono text-xs leading-relaxed text-slate-300 sm:text-[13px]">
-    <pre class="whitespace-pre"><span class="text-sky-400">--------------------------------------------------</span>
-  <span class="font-semibold text-cyan-300">MaazDB CLI</span> v13.6.0
-  Powered by standalone embedded sdk-cli v2.1
-  Type 'help' for commands or 'exit' to quit.
-  <span class="text-amber-300">Tip:</span> Use '--config' to modify connection settings
-<span class="text-sky-400">--------------------------------------------------</span>
-
-Connecting... <span class="font-semibold text-emerald-400">Success!</span>
-<span class="text-emerald-400">✓ Connected via TLS 1.3</span>
-
-<span class="font-semibold text-emerald-400">maazdb&gt; </span><span class="text-slate-100">INSERT INTO products (id, name, price) VALUES (4, 'ChaCha20 Vault', 290);</span>
-<span class="font-semibold text-emerald-400">✓</span> Inserted 1 rows
-
-<span class="font-semibold text-emerald-400">maazdb&gt; </span><span class="text-slate-100">SELECT id, name, price FROM products ORDER BY id;</span>
-┌────┬──────────────────┬───────┐
-│ <span class="font-semibold text-cyan-300">id</span> ┆ <span class="font-semibold text-cyan-300">name</span>             ┆ <span class="font-semibold text-cyan-300">price</span> │
-╞════╪══════════════════╪═══════╡
-│ 1  ┆ NVMe Shard Node  ┆ 450   │
-├╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌┤
-│ 2  ┆ Edge Replica     ┆ 120   │
-├╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌┤
-│ 3  ┆ Telemetry Router ┆ 290   │
-├╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌┤
-│ 4  ┆ ChaCha20 Vault   ┆ 290   │
-└────┴──────────────────┴───────┘
-<span class="font-semibold text-slate-100">4</span> rows in set
-
-<span class="font-semibold text-emerald-400">maazdb&gt; </span><span class="text-slate-100">\l</span>
-┌────────────┐
-│ <span class="font-semibold text-cyan-300">table_name</span> │
-╞════════════╡
-│ products   │
-├╌╌╌╌╌╌╌╌╌╌╌╌┤
-│ users      │
-└────────────┘
-<span class="font-semibold text-slate-100">2</span> rows in set</pre>
-  </div>
-
-  <div class="grid gap-2 border-t border-white/10 bg-[#0e1422] px-5 py-3.5 sm:grid-cols-2 lg:grid-cols-5">
-    {verifiedFlags.map((item) => (
-      <div class="rounded-lg border border-white/10 bg-black/25 px-3 py-2">
-        <div class="font-mono text-xs font-semibold text-slate-100">{item.flag}</div>
-        <div class="mt-0.5 text-[11px] text-slate-400">{item.note}</div>
+  <div
+    id="cli-flags-drawer"
+    class="grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-300 ease-out"
+  >
+    <div class="overflow-hidden">
+      <div class="grid gap-2 border-t border-white/10 bg-[#090d16] px-5 py-3.5 sm:grid-cols-2 lg:grid-cols-5">
+        {verifiedFlags.map((item) => (
+          <div class="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2">
+            <div class="font-mono text-xs font-semibold text-slate-100">{item.flag}</div>
+            <div class="mt-0.5 text-[11px] text-slate-400">{item.note}</div>
+          </div>
+        ))}
       </div>
-    ))}
+    </div>
   </div>
 </div>
 
 <script>
-  document.querySelectorAll<HTMLButtonElement>('.cli-copy-btn').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const txt = btn.dataset.copyText;
-      if (!txt) return;
-      try {
-        await navigator.clipboard.writeText(txt);
-        const cIcon = btn.querySelector('.copy-icon');
-        const kIcon = btn.querySelector('.check-icon');
-        cIcon?.classList.add('hidden');
-        kIcon?.classList.remove('hidden');
-        window.setTimeout(() => {
-          cIcon?.classList.remove('hidden');
-          kIcon?.classList.add('hidden');
-        }, 1400);
-      } catch {}
+  interface CliStep {
+    lines: readonly string[];
+    output: readonly { text: string; tone?: 'ok' | 'table' | 'json' | 'meta' | 'warn' }[];
+    ms: number;
+    frame: string;
+    formatAfter?: string;
+    clearAfter?: boolean;
+  }
+
+  const BANNER_LINES: readonly { text: string; cls: string }[] = [
+    { text: '--------------------------------------------------', cls: 'text-sky-400' },
+    { text: '  MaazDB CLI v13.6.0', cls: 'text-cyan-300 font-semibold' },
+    { text: '  Powered by standalone embedded sdk-cli v2.1', cls: 'text-slate-300' },
+    { text: "  Type 'help' for commands or 'exit' to quit.", cls: 'text-slate-300' },
+    { text: "  Tip: Use '--config' to modify connection settings", cls: 'text-amber-300' },
+    { text: '--------------------------------------------------', cls: 'text-sky-400' },
+    { text: '', cls: '' },
+    { text: 'Connecting... Success!', cls: 'text-emerald-400 font-semibold' },
+    { text: '✓ Connected via TLS 1.3', cls: 'text-emerald-400' },
+    { text: '', cls: '' },
+  ];
+
+  const WORKFLOWS: readonly (readonly CliStep[])[] = [
+    [
+      {
+        lines: ['CREATE DATABASE telemetry;'],
+        output: [{ text: "✓ Query OK. Database 'telemetry' created.", tone: 'ok' }],
+        ms: 0.94,
+        frame: '0x20 QUERY',
+      },
+      {
+        lines: ['\\c telemetry'],
+        output: [{ text: "✓ Database changed to 'telemetry'.", tone: 'ok' }],
+        ms: 0.21,
+        frame: '0x20 QUERY',
+      },
+      {
+        lines: [
+          'CREATE TABLE nodes (',
+          'id Serial PRIMARY KEY, region Text, temp Double, active Bool',
+          ');',
+        ],
+        output: [{ text: "✓ Query OK. Table 'nodes' created.", tone: 'ok' }],
+        ms: 1.38,
+        frame: '0x20 QUERY',
+      },
+      {
+        lines: [
+          'INSERT INTO nodes (region, temp, active) VALUES',
+          "('k2-north', 41.2, TRUE), ('lahore-edge', 38.6, TRUE), ('karachi-gw', 44.1, FALSE);",
+        ],
+        output: [{ text: '✓ Inserted 3 rows', tone: 'ok' }],
+        ms: 0.46,
+        frame: '0x20 QUERY',
+      },
+    ],
+    [
+      {
+        lines: ['\\d nodes'],
+        output: [
+          {
+            text: [
+              '┌────────┬────────┬─────┐',
+              '│ Field  ┆ Type   ┆ Key │',
+              '╞════════╪════════╪═════╡',
+              '│ id     ┆ Serial ┆ PRI │',
+              '├╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌┼╌╌╌╌╌┤',
+              '│ region ┆ Text   ┆     │',
+              '├╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌┼╌╌╌╌╌┤',
+              '│ temp   ┆ Double ┆     │',
+              '├╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌┼╌╌╌╌╌┤',
+              '│ active ┆ Bool   ┆     │',
+              '└────────┴────────┴─────┘',
+            ].join('\n'),
+            tone: 'table',
+          },
+          { text: '4 rows in set', tone: 'meta' },
+        ],
+        ms: 0.28,
+        frame: '0x02 EARLY_DATA',
+      },
+      {
+        lines: ['SELECT id, region, temp FROM nodes WHERE active = TRUE ORDER BY temp DESC LIMIT 2;'],
+        output: [
+          {
+            text: [
+              '┌────┬─────────────┬──────┐',
+              '│ id ┆ region      ┆ temp │',
+              '╞════╪═════════════╪══════╡',
+              '│ 1  ┆ k2-north    ┆ 41.2 │',
+              '├╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌┤',
+              '│ 2  ┆ lahore-edge ┆ 38.6 │',
+              '└────┴─────────────┴──────┘',
+            ].join('\n'),
+            tone: 'table',
+          },
+          { text: '2 rows in set', tone: 'meta' },
+        ],
+        ms: 0.63,
+        frame: '0x02 EARLY_DATA',
+      },
+      {
+        lines: ['SELECT COUNT(*), AVG(temp) FROM nodes;'],
+        output: [
+          {
+            text: [
+              '┌──────────┬───────────┐',
+              '│ COUNT(*) ┆ AVG(temp) │',
+              '╞══════════╪═══════════╡',
+              '│ 3        ┆ 41.3      │',
+              '└──────────┴───────────┘',
+            ].join('\n'),
+            tone: 'table',
+          },
+          { text: '1 row in set', tone: 'meta' },
+        ],
+        ms: 0.79,
+        frame: '0x02 EARLY_DATA',
+      },
+    ],
+    [
+      {
+        lines: ['UPDATE nodes SET active = TRUE, temp = 42.0 WHERE id = 3;'],
+        output: [{ text: '✓ Query OK. 1 rows updated.', tone: 'ok' }],
+        ms: 0.54,
+        frame: '0x20 QUERY',
+      },
+      {
+        lines: ['DELETE FROM nodes WHERE id = 2;'],
+        output: [{ text: '✓ Query OK. 1 rows deleted.', tone: 'ok' }],
+        ms: 0.49,
+        frame: '0x20 QUERY',
+      },
+      {
+        lines: ['\\format json'],
+        output: [{ text: 'Output format switched to Json', tone: 'meta' }],
+        ms: 0.04,
+        frame: 'LOCAL',
+        formatAfter: 'Json',
+      },
+      {
+        lines: ['SELECT id, region, temp FROM nodes ORDER BY id;'],
+        output: [
+          {
+            text: [
+              '{',
+              '  "headers": ["id", "region", "temp"],',
+              '  "data": [',
+              '    [1, "k2-north", 41.2],',
+              '    [3, "karachi-gw", 42.0]',
+              '  ]',
+              '}',
+            ].join('\n'),
+            tone: 'json',
+          },
+        ],
+        ms: 0.58,
+        frame: '0x02 EARLY_DATA',
+      },
+    ],
+    [
+      {
+        lines: ['\\format table'],
+        output: [{ text: 'Output format switched to Table', tone: 'meta' }],
+        ms: 0.03,
+        frame: 'LOCAL',
+        formatAfter: 'Table',
+      },
+      {
+        lines: [
+          'INSERT INTO nodes_archive (region, temp)',
+          'SELECT region, temp FROM nodes WHERE temp > 40.0;',
+        ],
+        output: [{ text: '✓ Inserted 2 rows', tone: 'ok' }],
+        ms: 0.87,
+        frame: '0x20 QUERY',
+      },
+      {
+        lines: ["BACKUP 'snap_2026';"],
+        output: [
+          { text: '✓ Backup Successful.\nLocation: snap_2026', tone: 'ok' },
+        ],
+        ms: 2.15,
+        frame: '0x20 QUERY',
+      },
+      {
+        lines: ['\\l'],
+        output: [
+          {
+            text: [
+              '┌─────────────────────┐',
+              '│ Tables_in_telemetry │',
+              '╞═════════════════════╡',
+              '│ nodes               │',
+              '├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤',
+              '│ nodes_archive       │',
+              '└─────────────────────┘',
+            ].join('\n'),
+            tone: 'table',
+          },
+          { text: '2 rows in set', tone: 'meta' },
+        ],
+        ms: 0.24,
+        frame: '0x02 EARLY_DATA',
+      },
+    ],
+  ];
+
+  const screen = document.getElementById('cli-screen');
+  const output = document.getElementById('cli-output');
+  const rttDot = document.getElementById('cli-rtt-dot');
+  const rttText = document.getElementById('cli-rtt-text');
+  const statFmt = document.getElementById('cli-stat-fmt');
+  const statLast = document.getElementById('cli-stat-last');
+  const statAvg = document.getElementById('cli-stat-avg');
+  const statCount = document.getElementById('cli-stat-count');
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const toneClass = (tone?: string): string => {
+    switch (tone) {
+      case 'ok':
+        return 'text-emerald-400';
+      case 'table':
+        return 'text-slate-200';
+      case 'json':
+        return 'text-sky-300';
+      case 'warn':
+        return 'text-amber-300';
+      default:
+        return 'text-slate-400';
+    }
+  };
+
+  if (screen && output && rttDot && rttText && statFmt && statLast && statAvg && statCount) {
+    const appendSpan = (parent: HTMLElement, text: string, cls: string): void => {
+      const s = document.createElement('span');
+      if (cls) s.className = cls;
+      s.textContent = text;
+      parent.appendChild(s);
+    };
+
+    const renderBanner = (parent: HTMLElement): void => {
+      BANNER_LINES.forEach((b) => {
+        appendSpan(parent, `${b.text}\n`, b.cls);
+      });
+    };
+
+    if (prefersReduced) {
+      renderBanner(output);
+      const sample = WORKFLOWS[1][1];
+      appendSpan(output, 'maazdb> ', 'text-emerald-400 font-semibold');
+      appendSpan(output, `${sample.lines.join(' ')}\n`, 'text-slate-100');
+      sample.output.forEach((o) => {
+        appendSpan(output, `${o.text}\n`, toneClass(o.tone));
+      });
+      statLast.textContent = `${sample.ms.toFixed(2)} ms`;
+      statAvg.textContent = `${sample.ms.toFixed(2)} ms`;
+      statCount.textContent = '1';
+      rttText.textContent = `${sample.ms.toFixed(2)} ms · ${sample.frame}`;
+    } else {
+      const committed = document.createElement('span');
+      const activeLine = document.createElement('span');
+      const activePrompt = document.createElement('span');
+      activePrompt.className = 'text-emerald-400 font-semibold';
+      const activeCmd = document.createElement('span');
+      activeCmd.className = 'text-slate-100';
+      const cursor = document.createElement('span');
+      cursor.className = 'repl-cursor text-slate-400';
+      cursor.textContent = '▋';
+
+      activeLine.appendChild(activePrompt);
+      activeLine.appendChild(activeCmd);
+      activeLine.appendChild(cursor);
+      output.appendChild(committed);
+      output.appendChild(activeLine);
+
+      renderBanner(committed);
+
+      let wfIdx = 0;
+      let stepIdx = 0;
+      let lineIdx = 0;
+      let charIdx = 0;
+      let queriesRun = 0;
+      let totalMs = 0;
+      let clearCountdown = 2 + Math.floor(Math.random() * 2);
+      let isVisible = true;
+      let timerId: number | undefined;
+      let pendingClearStep = false;
+
+      const clearStepDef: CliStep = {
+        lines: ['clear'],
+        output: [],
+        ms: 0.01,
+        frame: 'LOCAL',
+        clearAfter: true,
+      };
+
+      const getCurrentStep = (): CliStep => {
+        if (pendingClearStep) return clearStepDef;
+        return WORKFLOWS[wfIdx][stepIdx];
+      };
+
+      const scrollBottom = (): void => {
+        screen.scrollTop = screen.scrollHeight;
+      };
+
+      const schedule = (fn: () => void, delay: number): void => {
+        if (timerId !== undefined) window.clearTimeout(timerId);
+        timerId = window.setTimeout(() => {
+          if (!isVisible || document.hidden) {
+            schedule(fn, 450);
+            return;
+          }
+          fn();
+        }, delay);
+      };
+
+      const startNextPrompt = (): void => {
+        const step = getCurrentStep();
+        lineIdx = 0;
+        charIdx = 0;
+        activePrompt.textContent = 'maazdb> ';
+        activeCmd.textContent = '';
+        cursor.style.display = '';
+        rttDot.className = 'h-1.5 w-1.5 rounded-full bg-emerald-400';
+        rttText.textContent = 'TLS 1.3 · typing';
+        scrollBottom();
+        schedule(() => typeChar(step), 260);
+      };
+
+      const typeChar = (step: CliStep): void => {
+        const line = step.lines[lineIdx] ?? '';
+        if (charIdx < line.length) {
+          charIdx++;
+          activeCmd.textContent = line.slice(0, charIdx);
+          scrollBottom();
+          const jitter = 18 + Math.floor(Math.random() * 24);
+          schedule(() => typeChar(step), jitter);
+          return;
+        }
+
+        appendSpan(committed, activePrompt.textContent ?? 'maazdb> ', 'text-emerald-400 font-semibold');
+        appendSpan(committed, `${line}\n`, 'text-slate-100');
+
+        if (lineIdx + 1 < step.lines.length) {
+          lineIdx++;
+          charIdx = 0;
+          activePrompt.textContent = '    -> ';
+          activeCmd.textContent = '';
+          scrollBottom();
+          schedule(() => typeChar(step), 140);
+          return;
+        }
+
+        activePrompt.textContent = '';
+        activeCmd.textContent = '';
+        cursor.style.display = 'none';
+        rttDot.className = 'h-1.5 w-1.5 rounded-full bg-amber-400';
+        rttText.textContent = `${step.frame} · executing...`;
+        scrollBottom();
+
+        const execDelay = step.clearAfter ? 180 : Math.min(480, Math.max(150, Math.round(step.ms * 180)));
+        schedule(() => finishStep(step), execDelay);
+      };
+
+      const finishStep = (step: CliStep): void => {
+        if (step.clearAfter) {
+          committed.textContent = '';
+          pendingClearStep = false;
+          clearCountdown = 2 + Math.floor(Math.random() * 3);
+          rttDot.className = 'h-1.5 w-1.5 rounded-full bg-emerald-400';
+          rttText.textContent = 'Screen cleared';
+          startNextPrompt();
+          return;
+        }
+
+        step.output.forEach((out) => {
+          appendSpan(committed, `${out.text}\n`, toneClass(out.tone));
+        });
+        appendSpan(committed, '\n', '');
+
+        const measuredMs = Math.max(0.02, +(step.ms + (Math.random() - 0.5) * 0.08).toFixed(2));
+        queriesRun++;
+        totalMs += measuredMs;
+        statCount.textContent = String(queriesRun);
+        statLast.textContent = `${measuredMs.toFixed(2)} ms`;
+        statAvg.textContent = `${(totalMs / queriesRun).toFixed(2)} ms`;
+        if (step.formatAfter) {
+          statFmt.textContent = step.formatAfter;
+        }
+
+        rttDot.className = 'h-1.5 w-1.5 rounded-full bg-emerald-400';
+        rttText.textContent = `${measuredMs.toFixed(2)} ms · ${step.frame}`;
+        scrollBottom();
+
+        stepIdx++;
+        if (stepIdx >= WORKFLOWS[wfIdx].length) {
+          stepIdx = 0;
+          wfIdx = (wfIdx + 1) % WORKFLOWS.length;
+        }
+
+        clearCountdown--;
+        if (clearCountdown <= 0) {
+          pendingClearStep = true;
+        }
+
+        schedule(startNextPrompt, 1250);
+      };
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          isVisible = entries.some((e) => e.isIntersecting);
+        },
+        { threshold: 0.05 },
+      );
+      observer.observe(screen);
+      startNextPrompt();
+    }
+  }
+
+  const termRoot = document.getElementById('cli-terminal-root');
+  const flagsBtn = document.getElementById('cli-flags-toggle');
+  const flagsDrawer = document.getElementById('cli-flags-drawer');
+  const flagsChevron = document.getElementById('cli-flags-chevron');
+  if (termRoot && flagsBtn && flagsDrawer && flagsChevron) {
+    let isOpen = false;
+    let lastZoneOpen = false;
+    let manualLock = false;
+
+    const setDrawerOpen = (open: boolean): void => {
+      if (isOpen === open) return;
+      isOpen = open;
+      flagsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      flagsDrawer.classList.toggle('grid-rows-[1fr]', open);
+      flagsDrawer.classList.toggle('opacity-100', open);
+      flagsDrawer.classList.toggle('grid-rows-[0fr]', !open);
+      flagsDrawer.classList.toggle('opacity-0', !open);
+      flagsChevron.classList.toggle('rotate-180', !open);
+    };
+
+    const syncOnScroll = (): void => {
+      const rect = termRoot.getBoundingClientRect();
+      const inLowerZone = rect.top < window.innerHeight * 0.22;
+      if (inLowerZone !== lastZoneOpen) {
+        lastZoneOpen = inLowerZone;
+        manualLock = false;
+      }
+      if (!manualLock) {
+        setDrawerOpen(inLowerZone);
+      }
+    };
+
+    flagsBtn.addEventListener('click', () => {
+      manualLock = true;
+      setDrawerOpen(!isOpen);
     });
-  });
+
+    window.addEventListener('scroll', syncOnScroll, { passive: true });
+    window.addEventListener('resize', syncOnScroll, { passive: true });
+    syncOnScroll();
+  }
 </script>
