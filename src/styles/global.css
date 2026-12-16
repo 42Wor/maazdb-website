@@ -362,3 +362,33 @@ html {
     box-shadow: none;
   }
 }
+
+
+/* Engine flow animated dots */
+@keyframes flow-dot-pulse {
+  0%, 70%, 100% { opacity: 0; transform: scale(0.5); }
+  20%, 50% { opacity: 1; transform: scale(1); }
+}
+
+.flow-dot {
+  position: absolute;
+  top: -4px;
+  right: 12px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  animation: flow-dot-pulse 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--idx, 0) * 0.35s);
+  pointer-events: none;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.flow-dot--both { background: var(--text-muted); }
+.flow-dot--write { background: var(--red); }
+.flow-dot--read { background: var(--blue); }
+
+.flow-dot--dim { opacity: 0.15 !important; animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-dot { animation: none; opacity: 0.6; }
+}

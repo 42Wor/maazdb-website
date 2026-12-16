@@ -68,21 +68,6 @@ const ogImageUrl = new URL(SITE.ogImage, SITE.url).toString();
       <slot />
     </main>
     <Footer />
-    <script>
-      import { animate, inView } from 'motion';
-      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (!prefersReduced) {
-        inView(
-          '[data-reveal]',
-          (entry) => {
-            entry.style.opacity = '0';
-            entry.style.transform = 'translateY(10px)';
-            animate(entry, { opacity: 1, y: 0 }, { duration: 0.5 });
-          },
-          { amount: 0.15 }
-        );
-      }
-    </script>
     <script is:inline>
       (() => {
         const sp = document.querySelector('.scroll-progress');
