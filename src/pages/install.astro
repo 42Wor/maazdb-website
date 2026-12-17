@@ -136,6 +136,27 @@ import { Copy, Check, ArrowUpRight, BookOpen, Download, ShieldCheck, Terminal } 
                   </code>
                 </div>
               </div>
+
+              <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4">
+                <div class="text-xs font-semibold uppercase tracking-wider text-[var(--text-subtle)]">
+                  Installer Flags (Status, Version, Uninstall)
+                </div>
+                {p.id === 'windows' ? (
+                  <div class="mt-2.5 grid gap-2 font-mono text-xs text-[var(--text-muted)] sm:grid-cols-2">
+                    <code>&amp; ([scriptblock]::Create((irm https://maazdb.vercel.app/install.ps1))) -Status</code>
+                    <code>&amp; ([scriptblock]::Create((irm https://maazdb.vercel.app/install.ps1))) -Uninstall</code>
+                    <code>&amp; ([scriptblock]::Create((irm https://maazdb.vercel.app/install.ps1))) -Uninstall -Purge</code>
+                    <code>&amp; ([scriptblock]::Create((irm https://maazdb.vercel.app/install.ps1))) -Help</code>
+                  </div>
+                ) : (
+                  <div class="mt-2.5 grid gap-2 font-mono text-xs text-[var(--text-muted)] sm:grid-cols-2">
+                    <code>curl -sSfL https://maazdb.vercel.app/install.sh | sh -s -- --status</code>
+                    <code>curl -sSfL https://maazdb.vercel.app/install.sh | sh -s -- --uninstall</code>
+                    <code>curl -sSfL https://maazdb.vercel.app/install.sh | sh -s -- --uninstall --purge</code>
+                    <code>curl -sSfL https://maazdb.vercel.app/install.sh | sh -s -- --help</code>
+                  </div>
+                )}
+              </div>
             </div>
           ))}
         </div>
