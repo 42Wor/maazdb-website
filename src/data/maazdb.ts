@@ -34,7 +34,7 @@ export const SOURCE_BOUNDARY = [
     role: 'Core Database Engine',
     visibility: 'Closed Source',
     license: 'Proprietary compiled binaries (v13.6.0)',
-    distribution: 'GitHub Releases (Linux amd64, macOS arm64, Windows x64)',
+    distribution: 'Private server releases served via /install/ (Linux amd64, macOS arm64, Windows x64)',
     isPublic: false,
   },
   {
@@ -42,7 +42,7 @@ export const SOURCE_BOUNDARY = [
     role: 'Interactive SQL REPL, Batch Runner & TUI Monitor',
     visibility: 'Public',
     license: 'Public CLI binary & client tooling',
-    distribution: 'Bundled in v13.6.0 installers & GitHub Releases',
+    distribution: 'Bundled in v13.6.0 installers & 42Wor/maazdb-cli',
     isPublic: true,
   },
   {
@@ -169,8 +169,8 @@ db.close();`,
   },
 ] as const;
 
-export const RELEASE_TAG_URL = `https://github.com/42Wor/maazdb/releases/tag/${VERSION}`;
-export const ASSET_BASE = `https://github.com/42Wor/maazdb/releases/download/${VERSION}`;
+export const RELEASE_TAG_URL = '/install/';
+export const ASSET_BASE = `/api/download/?tag=${VERSION}&asset=`;
 
 export interface PlatformRelease {
   id: 'linux' | 'macos' | 'windows';
@@ -181,6 +181,7 @@ export interface PlatformRelease {
   extras: readonly { name: string; kind: string; url: string }[];
   checksums: { name: string; url: string };
   verifyCmd: string;
+  notes: string;
 }
 
 export const PLATFORMS: readonly PlatformRelease[] = [
@@ -189,30 +190,33 @@ export const PLATFORMS: readonly PlatformRelease[] = [
     label: 'Linux',
     arch: 'amd64',
     oneLiner: { shell: 'sh', command: 'curl -sSfL https://maazdb.vercel.app/install.sh | sh' },
-    primary: { name: 'maazdb-linux-amd64.tar.gz', kind: 'Archive (.tar.gz)', url: `${ASSET_BASE}/maazdb-linux-amd64.tar.gz` },
+    primary: { name: 'maazdb-linux-amd64.tar.gz', kind: 'Archive (.tar.gz)', url: `${ASSET_BASE}maazdb-linux-amd64.tar.gz` },
     extras: [],
-    checksums: { name: 'checksums-linux.txt', url: `${ASSET_BASE}/checksums-linux.txt` },
+    checksums: { name: 'checksums-linux.txt', url: `${ASSET_BASE}checksums-linux.txt` },
     verifyCmd: 'sha256sum -c checksums-linux.txt',
+    notes: 'Verifies SHA-256, installs maazdb-server + maazdb-cli, and registers systemd when available.',
   },
   {
     id: 'macos',
     label: 'macOS',
     arch: 'arm64',
     oneLiner: { shell: 'sh', command: 'curl -sSfL https://maazdb.vercel.app/install.sh | sh' },
-    primary: { name: 'maazdb-macos-arm64.tar.gz', kind: 'Archive (.tar.gz)', url: `${ASSET_BASE}/maazdb-macos-arm64.tar.gz` },
+    primary: { name: 'maazdb-macos-arm64.tar.gz', kind: 'Archive (.tar.gz)', url: `${ASSET_BASE}maazdb-macos-arm64.tar.gz` },
     extras: [],
-    checksums: { name: 'checksums-macos.txt', url: `${ASSET_BASE}/checksums-macos.txt` },
+    checksums: { name: 'checksums-macos.txt', url: `${ASSET_BASE}checksums-macos.txt` },
     verifyCmd: 'shasum -a 256 -c checksums-macos.txt',
+    notes: 'Verifies SHA-256, installs maazdb-server + maazdb-cli for Apple Silicon, and configures LaunchAgent.',
   },
   {
     id: 'windows',
     label: 'Windows',
     arch: 'x64',
     oneLiner: { shell: 'PowerShell', command: 'irm https://maazdb.vercel.app/install.ps1 | iex' },
-    primary: { name: 'maazdb-windows-installer-x64.exe', kind: 'Installer (.exe)', url: `${ASSET_BASE}/maazdb-windows-installer-x64.exe` },
-    extras: [{ name: 'maazdb-windows-amd64.zip', kind: 'Portable (.zip)', url: `${ASSET_BASE}/maazdb-windows-amd64.zip` }],
-    checksums: { name: 'checksums-windows.txt', url: `${ASSET_BASE}/checksums-windows.txt` },
-    verifyCmd: 'Get-FileHash maazdb-windows-installer-x64.exe -Algorithm SHA256',
+    primary: { name: 'maazdb-windows-installer-x64.exe', kind: 'Installer (.exe)', url: `${ASSET_BASE}maazdb-windows-installer-x64.exe` },
+    extras: [{ name: 'maazdb-windows-amd64.zip', kind: 'Portable (.zip)', url: `${ASSET_BASE}maazdb-windows-amd64.zip` }],
+    checksums: { name: 'checksums-windows.txt', url: `${ASSET_BASE}checksums-windows.txt` },
+    verifyCmd: 'Get-FileHash .\\maazdb-windows-installer-x64.exe -Algorithm SHA256',
+    notes: 'Verifies SHA-256, installs server + CLI to User bin, updates PATH, and registers MaazDB service if Admin.',
   },
 ];
 

@@ -4,7 +4,7 @@ import TerminalHero from '@components/TerminalHero.astro';
 import FeatureBelt from '@components/FeatureBelt.astro';
 import EngineFlow from '@components/EngineFlow.astro';
 import SdkShowcase from '@components/SdkShowcase.astro';
-import { SITE, PLATFORMS, RELEASE_TAG_URL } from '@data/maazdb';
+import { SITE, PLATFORMS } from '@data/maazdb';
 import { Download, ArrowRight, BookOpen, Copy, Check } from '@lucide/astro';
 
 const quickUnix = PLATFORMS[0].oneLiner.command;
@@ -183,7 +183,7 @@ const quickWin = PLATFORMS[2].oneLiner.command;
       <div class="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm">
         <a href="/docs/" class="text-[var(--text-muted)] transition-colors hover:text-[var(--red)]">Documentation</a>
         <a href="/docs/protocol/" class="text-[var(--text-muted)] transition-colors hover:text-[var(--red)]">Wire protocol</a>
-        <a href={RELEASE_TAG_URL} target="_blank" rel="noopener noreferrer" class="text-[var(--text-muted)] transition-colors hover:text-[var(--red)]">GitHub releases</a>
+        <a href="/install/" class="text-[var(--text-muted)] transition-colors hover:text-[var(--red)]">Downloads &amp; Checksums</a>
       </div>
     </div>
   </section>
