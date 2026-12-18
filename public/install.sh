@@ -146,15 +146,13 @@ show_status() {
     fi
 
     if [ -n "$srv_path" ]; then
-        srv_ver="$("$srv_path" --version 2>/dev/null | head -n1 || true)"
-        say "Server: ${GREEN}$srv_path${NC} ${srv_ver:+($srv_ver)}"
+        say "Server: ${GREEN}$srv_path${NC}"
     else
         say "Server: ${YELLOW}not installed${NC}"
     fi
 
     if [ -n "$cli_path" ]; then
-        cli_ver="$("$cli_path" --version 2>/dev/null | head -n1 || true)"
-        say "CLI:    ${GREEN}$cli_path${NC} ${cli_ver:+($cli_ver)}"
+        say "CLI:    ${GREEN}$cli_path${NC}"
     else
         say "CLI:    ${YELLOW}not installed${NC}"
     fi
@@ -167,10 +165,11 @@ show_status() {
 
     if [ "$PLATFORM" = "linux" ] && [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
         if [ "$IS_ROOT" = "true" ]; then
-            say "Service: $(systemctl is-active maazdb.service 2>/dev/null || echo inactive)"
+            svc_state="$(systemctl is-active maazdb.service 2>/dev/null || true)"
         else
-            say "Service: $(systemctl --user is-active maazdb.service 2>/dev/null || echo inactive)"
+            svc_state="$(systemctl --user is-active maazdb.service 2>/dev/null || true)"
         fi
+        say "Service: ${svc_state:-inactive}"
     elif [ "$PLATFORM" = "macos" ] && [ -f "$HOME/Library/LaunchAgents/com.maazdb.server.plist" ]; then
         say "Service: LaunchAgent configured ($HOME/Library/LaunchAgents/com.maazdb.server.plist)"
     fi

@@ -64,10 +64,8 @@ function Show-Status {
             $p = Join-Path $dir $exe
             if (Test-Path -LiteralPath $p) {
                 $found = $true
-                $ver = $null
-                try { $ver = (& $p --version 2>$null | Select-Object -First 1) } catch {}
-                $label = if ($ver) { "$p ($ver)" } else { $p }
-                Write-Host "Binary:  $label" -ForegroundColor Green
+                $sizeMb = [Math]::Round(((Get-Item -LiteralPath $p).Length / 1MB), 2)
+                Write-Host "Binary:  $p ($sizeMb MB)" -ForegroundColor Green
             }
         }
     }
